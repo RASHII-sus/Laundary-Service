@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}Admin Panel - LaundryPak{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="{{ url_for('static', filename='css/animations.css') }}" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-900">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Mobile Backdrop -->
+        <div id="admin-sidebar-backdrop" class="hidden fixed inset-0 bg-slate-950/50 z-30 lg:hidden"></div>
+
+        <!-- Sidebar -->
+        <aside id="admin-sidebar"
+               class="drawer-panel fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 text-white flex-shrink-0 flex flex-col -translate-x-full lg:translate-x-0">
+            <div class="p-6 border-b border-slate-800">
+                <h1 class="text-xl font-extrabold flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
+                        <i class="fas fa-shield-alt text-sm"></i>
+                    </span>
+                    <span>Admin Panel</span>
+                </h1>
+                <p class="text-slate-400 text-xs mt-1">LaundryPak Operations</p>
+            </div>
+
+            <nav class="mt-4 flex-1 px-3 space-y-1 overflow-y-auto">
+                <a href="{{ url_for('admin.dashboard') }}"
+                   class="flex items-center px-4 py-2.5 rounded-xl text-sm font-medium transition {{ 'bg-blue-600 text-white shadow' if request.endpoint == 'admin.dashboard' else 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <i class="fas fa-gauge-high w-5 mr-3"></i>Dashboard
+                </a>
+                <a href="{{ url_for('admin.orders') }}"
+                   class="flex items-center px-4 py-2.5 rounded-xl text-sm font-medium transition {{ 'bg-blue-600 text-white shadow' if request.endpoint in ['admin.orders', 'admin.order_detail'] else 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <i class="fas fa-shopping-bag w-5 mr-3"></i>Orders
+                </a>
+                <a href="{{ url_for('admin.customers') }}"
+                   class="flex items-center px-4 py-2.5 rounded-xl text-sm font-medium transition {{ 'bg-blue-600 text-white shadow' if request.endpoint in ['admin.customers', 'admin.customer_detail'] else 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <i class="fas fa-users w-5 mr-3"></i>Customers
+                </a>
+                <a href="{{ url_for('admin.analytics') }}"
+                   class="flex items-center px-4 py-2.5 rounded-xl text-sm font-medium transition {{ 'bg-blue-600 text-white shadow' if request.endpoint == 'admin.analytics' else 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <i class="fas fa-chart-bar w-5 mr-3"></i>Analytics
+                </a>
+                <a href="{{ url_for('admin.settings') }}"
+                   class="flex items-center px-4 py-2.5 rounded-xl text-sm font-medium transition {{ 'bg-blue-600 text-white shadow' if request.endpoint == 'admin.settings' else 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <i class="fas fa-cog w-5 mr-3"></i>Settings
+                </a>
+            </nav>
+
+            <div class="border-t border-slate-800 p-3 space-y-1">
+                <a href="{{ url_for('main.home') }}"
+                   class="flex items-center px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fas fa-home w-5 mr-3"></i>Main Site
+                </a>
+                <form method="POST" action="{{ url_for('admin.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit"
+                            class="w-full flex items-center px-4 py-2.5 rounded-xl text-sm font-medium text-rose-300 hover:bg-slate-800 hover:text-rose-200 transition">
+                        <i class="fas fa-sign-out-alt w-5 mr-3"></i>Logout
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200">
+                <div class="flex justify-between items-center px-6 py-3.5">
+                    <div class="flex items-center gap-3">
+                        <button id="admin-sidebar-toggle" type="button" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Toggle Sidebar">
+                            <i class="fas fa-bars text-lg"></i>
+                        </button>
+                        <h2 class="text-xl md:text-2xl font-extrabold text-slate-900">{% block page_title %}Dashboard{% endblock %}</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-sm font-bold text-slate-800">{{ current_user.username }}</p>
+                            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">{{ current_user.role.replace('_', ' ') }}</p>
+                        </div>
+                        <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-sm">
+                            <i class="fas fa-user text-white text-sm"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Toasts -->
+            <div id="lp-toast-container" class="fixed top-20 right-4 z-50 space-y-2.5 max-w-sm w-full pointer-events-none">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            {% set cat = category if category in ['success', 'error', 'warning', 'info'] else 'info' %}
+                            {% set palette = {
+                                'success': 'bg-emerald-50 border-emerald-300 text-emerald-800',
+                                'error': 'bg-rose-50 border-rose-300 text-rose-800',
+                                'warning': 'bg-amber-50 border-amber-300 text-amber-800',
+                                'info': 'bg-sky-50 border-sky-300 text-sky-800'
+                            }[cat] %}
+                            {% set icon = {
+                                'success': 'fa-check-circle text-emerald-500',
+                                'error': 'fa-exclamation-circle text-rose-500',
+                                'warning': 'fa-exclamation-triangle text-amber-500',
+                                'info': 'fa-info-circle text-sky-500'
+                            }[cat] %}
+                            <div data-auto-toast class="pointer-events-auto toast-enter flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-lg {{ palette }}">
+                                <div class="flex items-center gap-2.5 text-sm font-medium">
+                                    <i class="fas {{ icon }}"></i>
+                                    <span>{{ message }}</span>
+                                </div>
+                                <button type="button" onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100 text-xs" aria-label="Dismiss">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <main class="flex-1 overflow-x-hidden overflow-y-auto p-6 page-enter">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

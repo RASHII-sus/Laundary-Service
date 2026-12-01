@@ -1,0 +1,107 @@
+{% extends "admin/base.html" %}
+
+{% block page_title %}Customers Management{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Customers Management</h1>
+        <p class="text-sm text-slate-600">View registered customer profiles and order totals</p>
+    </div>
+
+    <form method="GET" class="flex gap-2">
+        <input type="text" name="search" placeholder="Search name, email, phone..." value="{{ search }}"
+               class="px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-blue-500">
+        <button type="submit" class="btn-lift px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700">
+            <i class="fas fa-search"></i>
+        </button>
+    </form>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Customer</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Contact</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Location</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Orders</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Joined (PKT)</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-slate-100">
+                {% for customer in customers.items %}
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                                <span class="text-blue-600 font-bold">{{ customer.username[0].upper() }}</span>
+                            </div>
+                            <div class="ml-3">
+                                <div class="text-sm font-bold text-slate-900">{{ customer.username }}</div>
+                                <div class="text-xs text-slate-400">ID: {{ customer.id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-slate-900">{{ customer.email }}</div>
+                        <div class="text-xs text-slate-500">{{ customer.phone }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-slate-900">{{ customer.city }}</div>
+                        <div class="text-xs text-slate-500">{{ customer.address[:32] }}{% if customer.address|length > 32 %}...{% endif %}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-bold text-slate-900">{{ customer.orders|length }} order{{ 's' if customer.orders|length != 1 else '' }}</div>
+                        {% set total_spent = customer.orders|selectattr('payment_status', 'equalto', 'paid')|map(attribute='total_amount')|sum %}
+                        <div class="text-xs text-slate-500">{{ total_spent | currency }} paid</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-xs text-slate-500">
+                        {{ customer.created_at | pkt_time('%b %d, %Y') }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold">
+                        <a href="{{ url_for('admin.customer_detail', customer_id=customer.id) }}" class="text-blue-600 hover:text-blue-800">View Profile →</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="px-6 py-10 text-center text-sm text-slate-400">No customers found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if customers.pages > 1 %}
+    <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <div class="text-xs text-slate-600">
+            Showing {{ customers.per_page * (customers.page - 1) + 1 }} to
+            {{ customers.per_page * customers.page if customers.page < customers.pages else customers.total }}
+            of {{ customers.total }} customers
+        </div>
+        <div class="flex space-x-2">
+            {% if customers.has_prev %}
+            <a href="{{ url_for('admin.customers', page=customers.prev_num, search=search) }}"
+               class="px-3 py-1 bg-white border border-slate-300 rounded-lg text-xs hover:bg-slate-50">Previous</a>
+            {% endif %}
+            {% for page in customers.iter_pages() %}
+                {% if page %}
+                    {% if page != customers.page %}
+                    <a href="{{ url_for('admin.customers', page=page, search=search) }}"
+                       class="px-3 py-1 bg-white border border-slate-300 rounded-lg text-xs hover:bg-slate-50">{{ page }}</a>
+                    {% else %}
+                    <span class="px-3 py-1 bg-blue-600 text-white rounded-lg text-xs font-bold">{{ page }}</span>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+            {% if customers.has_next %}
+            <a href="{{ url_for('admin.customers', page=customers.next_num, search=search) }}"
+               class="px-3 py-1 bg-white border border-slate-300 rounded-lg text-xs hover:bg-slate-50">Next</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

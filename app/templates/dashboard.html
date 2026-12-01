@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - LaundryPak{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl font-extrabold text-slate-900">Welcome back, {{ current_user.username }}!</h1>
+            <p class="text-slate-600 mt-1">Manage your pickups, live order status, and account in {{ current_user.city }}.</p>
+        </div>
+        <a href="{{ url_for('main.schedule_pickup') }}" class="btn-lift inline-flex items-center justify-center px-5 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">
+            <i class="fas fa-plus mr-2"></i>New Pickup
+        </a>
+    </div>
+
+    <!-- Summary KPI Strip -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <i class="fas fa-spinner text-xl"></i>
+            </div>
+            <div>
+                <p class="text-xs uppercase font-bold tracking-wider text-slate-400">Active Orders</p>
+                <p class="text-2xl font-extrabold text-slate-900">{{ active_count }}</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i class="fas fa-check-double text-xl"></i>
+            </div>
+            <div>
+                <p class="text-xs uppercase font-bold tracking-wider text-slate-400">Completed</p>
+                <p class="text-2xl font-extrabold text-slate-900">{{ completed_count }}</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+                <i class="fas fa-wallet text-xl"></i>
+            </div>
+            <div>
+                <p class="text-xs uppercase font-bold tracking-wider text-slate-400">Total Paid</p>
+                <p class="text-2xl font-extrabold text-slate-900">{{ total_spent | currency }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3D Quick Action Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 tilt-scene">
+        <a href="{{ url_for('main.schedule_pickup') }}" data-tilt-3d data-tilt-max="6"
+           class="card-3d bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-6 text-center shadow-md">
+            <div class="card-3d-depth">
+                <i class="fas fa-calendar-plus text-3xl mb-3"></i>
+                <h3 class="text-lg font-bold">Schedule Pickup</h3>
+                <p class="text-sm text-blue-100 mt-1">Book a new laundry service</p>
+            </div>
+        </a>
+
+        <a href="{{ url_for('main.order_history') }}" data-tilt-3d data-tilt-max="6"
+           class="card-3d bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-6 text-center shadow-md">
+            <div class="card-3d-depth">
+                <i class="fas fa-history text-3xl mb-3"></i>
+                <h3 class="text-lg font-bold">Order History</h3>
+                <p class="text-sm text-emerald-100 mt-1">View all {{ total_orders_count }} orders</p>
+            </div>
+        </a>
+
+        <a href="{{ url_for('main.account') }}" data-tilt-3d data-tilt-max="6"
+           class="card-3d bg-gradient-to-br from-violet-600 to-indigo-700 text-white rounded-2xl p-6 text-center shadow-md">
+            <div class="card-3d-depth">
+                <i class="fas fa-user-cog text-3xl mb-3"></i>
+                <h3 class="text-lg font-bold">Account &amp; Security</h3>
+                <p class="text-sm text-violet-100 mt-1">Update address or password</p>
+            </div>
+        </a>
+    </div>
+
+    {% if recent_orders %}
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-bold text-slate-900">Recent Orders</h2>
+            <a href="{{ url_for('main.order_history') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-800">View all →</a>
+        </div>
+
+        <div class="space-y-4">
+            {% for order in recent_orders %}
+            <div class="border border-slate-200 rounded-xl p-4 hover:border-blue-300 hover:shadow-sm transition">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h3 class="font-bold text-slate-900">Order #{{ order.id }}</h3>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ order.status | status_color }}">
+                                {{ order.status.replace('_', ' ').title() }}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ 'bg-emerald-100 text-emerald-700' if order.payment_status == 'paid' else 'bg-slate-100 text-slate-600' }}">
+                                {{ order.payment_status.title() }} ({{ order.payment_method.upper() }})
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-600 mt-1">
+                            {{ order.service_type.replace('_', ' ').title() }} · {{ order.service_level.title() }} · {{ order.bags }} bag{{ 's' if order.bags != 1 else '' }}
+                        </p>
+                        <p class="text-xs text-slate-400 mt-0.5">{{ order.created_at | pkt_time }} PKT</p>
+                    </div>
+                    <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2">
+                        <p class="text-lg font-extrabold text-slate-900">{{ order.total_amount | currency }}</p>
+                        <div class="flex items-center gap-3">
+                            {% if order.payment_method == 'card' and order.payment_status == 'pending' and order.status != 'cancelled' %}
+                            <a href="{{ url_for('main.checkout', order_id=order.id) }}" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500 text-white hover:bg-amber-600">
+                                Pay Now
+                            </a>
+                            {% endif %}
+                            <a href="{{ url_for('main.track_order', order_id=order.id) }}" class="text-sm font-semibold text-blue-600 hover:text-blue-800">
+                                Track →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-12 text-center">
+        <i class="fas fa-tshirt text-6xl text-slate-200 mb-4"></i>
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">No Orders Yet</h2>
+        <p class="text-slate-600 mb-6">Ready to get your laundry cleaned and delivered?</p>
+        <a href="{{ url_for('main.schedule_pickup') }}"
+           class="btn-lift inline-flex items-center bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700">
+            Schedule Your First Pickup
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

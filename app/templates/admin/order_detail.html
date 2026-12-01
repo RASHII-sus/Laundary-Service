@@ -1,0 +1,190 @@
+{% extends "admin/base.html" %}
+
+{% block page_title %}Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <nav class="text-xs font-semibold text-slate-500 mb-3">
+        <a href="{{ url_for('admin.orders') }}" class="hover:text-slate-800">Orders</a>
+        <span class="mx-2">/</span>
+        <span class="text-slate-900">Order #{{ order.id }}</span>
+    </nav>
+
+    <div class="flex flex-wrap justify-between items-start gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Order #{{ order.id }}</h1>
+            <p class="text-sm text-slate-500">Created {{ order.created_at | pkt_time }} PKT</p>
+        </div>
+        <span class="px-4 py-1.5 rounded-full text-xs font-bold border {{ order.status | status_color }}">
+            {{ order.status.replace('_', ' ').title() }}
+        </span>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Order Details -->
+    <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Customer Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Name</label>
+                    <p class="text-slate-900 font-semibold mt-0.5">{{ order.customer.username }}</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Email</label>
+                    <p class="text-slate-900 mt-0.5">{{ order.customer.email }}</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Phone</label>
+                    <p class="text-slate-900 mt-0.5">{{ order.customer.phone }}</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">City</label>
+                    <p class="text-slate-900 mt-0.5">{{ order.customer.city }}</p>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Address</label>
+                    <p class="text-slate-900 mt-0.5">{{ order.customer.address }}</p>
+                </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-100">
+                <a href="{{ url_for('admin.customer_detail', customer_id=order.customer.id) }}"
+                   class="text-sm text-blue-600 hover:text-blue-800 font-semibold">View Customer Profile →</a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Service Details</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Service Type</label>
+                    <p class="text-slate-900 font-semibold mt-0.5">{{ order.service_type.replace('_', ' ').title() }}</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Speed &amp; Bags</label>
+                    <p class="text-slate-900 font-semibold mt-0.5">{{ order.service_level.title() }} · {{ order.bags }} bag{{ 's' if order.bags != 1 else '' }}</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Pickup Date</label>
+                    <p class="text-slate-900 mt-0.5">{{ order.pickup_date.strftime('%B %d, %Y') }}</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Pickup Time</label>
+                    <p class="text-slate-900 mt-0.5">{{ order.pickup_time }}</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Total Amount</label>
+                    <p class="text-blue-600 text-lg font-extrabold mt-0.5">{{ order.total_amount | currency }}</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Payment</label>
+                    <p class="text-slate-900 font-semibold mt-0.5">{{ order.payment_method.upper() }} ({{ order.payment_status.title() }})</p>
+                </div>
+            </div>
+
+            {% if order.special_instructions %}
+            <div class="mt-4 pt-4 border-t border-slate-100">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Customer Instructions</label>
+                <p class="text-sm text-slate-800 bg-slate-50 p-3 rounded-xl">{{ order.special_instructions }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Audit Log Timeline -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Audit Timeline</h3>
+            {% if order.status_logs %}
+            <ul class="space-y-3 text-sm">
+                {% for log in order.status_logs %}
+                <li class="flex items-start gap-3">
+                    <span class="w-2.5 h-2.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></span>
+                    <div>
+                        <span class="font-bold text-slate-900">{{ log.status.replace('_', ' ').title() }}</span>
+                        <span class="text-xs text-slate-400 ml-1">by {{ log.changed_by }}</span>
+                        {% if log.note %}<p class="text-slate-600">{{ log.note }}</p>{% endif %}
+                        <p class="text-xs text-slate-400">{{ log.created_at | pkt_time }} PKT</p>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-sm text-slate-500">Created: {{ order.created_at | pkt_time }} PKT</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Update Panel -->
+    <div class="space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Quick Status</h3>
+            <div class="space-y-2.5">
+                <button type="button" onclick="updateOrderStatus('picked_up')"
+                        class="btn-lift w-full bg-sky-600 text-white py-2 px-4 rounded-xl text-sm font-bold hover:bg-sky-700">
+                    Mark as Picked Up
+                </button>
+                <button type="button" onclick="updateOrderStatus('in_progress')"
+                        class="btn-lift w-full bg-violet-600 text-white py-2 px-4 rounded-xl text-sm font-bold hover:bg-violet-700">
+                    Mark as In Progress
+                </button>
+                <button type="button" onclick="updateOrderStatus('ready')"
+                        class="btn-lift w-full bg-emerald-600 text-white py-2 px-4 rounded-xl text-sm font-bold hover:bg-emerald-700">
+                    Mark as Ready
+                </button>
+                <button type="button" onclick="updateOrderStatus('delivered')"
+                        class="btn-lift w-full bg-slate-700 text-white py-2 px-4 rounded-xl text-sm font-bold hover:bg-slate-800">
+                    Mark as Delivered
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Update Order</h3>
+            <form id="order-update-form" method="POST" action="{{ url_for('admin.update_order', order_id=order.id) }}" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div>
+                    <label for="status" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Status</label>
+                    <select id="status" name="status"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                        {% for st in order_statuses %}
+                        <option value="{{ st }}" {% if order.status == st %}selected{% endif %}>{{ st.replace('_', ' ').title() }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="payment_status" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Payment Status</label>
+                    <select id="payment_status" name="payment_status"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                        {% for ps in payment_statuses %}
+                        <option value="{{ ps }}" {% if order.payment_status == ps %}selected{% endif %}>{{ ps.title() }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="admin_notes" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Admin Notes</label>
+                    <textarea id="admin_notes" name="admin_notes" rows="3" maxlength="1000"
+                              placeholder="Add internal notes about this order..."
+                              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-blue-500">{{ order.admin_notes or '' }}</textarea>
+                </div>
+
+                <button type="submit"
+                        class="btn-lift w-full bg-blue-600 text-white py-2.5 px-4 rounded-xl text-sm font-bold hover:bg-blue-700">
+                    Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateOrderStatus(newStatus) {
+    document.getElementById('status').value = newStatus;
+    document.getElementById('order-update-form').submit();
+}
+</script>
+{% endblock %}

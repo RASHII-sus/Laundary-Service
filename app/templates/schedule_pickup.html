@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule Pickup - LaundryPak{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-5xl mx-auto">
+        <div class="mb-8">
+            <h1 class="text-3xl font-extrabold text-slate-900">Schedule Doorstep Pickup</h1>
+            <p class="text-slate-600 mt-1">Select your service, bag count, and preferred pickup window.</p>
+        </div>
+
+        <form method="POST" id="schedule-form" data-loading-submit class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8 space-y-8">
+                <!-- Service Type -->
+                <div>
+                    <label class="block text-slate-800 text-sm font-bold uppercase tracking-wider mb-3">1. Choose Service</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <label class="option-card cursor-pointer border-2 border-slate-200 rounded-2xl p-4 block">
+                            <input type="radio" name="service_type" value="wash_fold" data-price="1500" data-label="Wash & Fold" required class="sr-only">
+                            <div class="flex items-center justify-between mb-2">
+                                <i class="fas fa-tshirt text-blue-600 text-xl"></i>
+                                <span class="text-sm font-extrabold text-blue-600">PKR 1,500</span>
+                            </div>
+                            <div class="font-bold text-slate-900">Wash &amp; Fold</div>
+                            <p class="text-xs text-slate-500 mt-1">Washed fresh &amp; neatly folded</p>
+                        </label>
+
+                        <label class="option-card cursor-pointer border-2 border-slate-200 rounded-2xl p-4 block">
+                            <input type="radio" name="service_type" value="wash_iron" data-price="2000" data-label="Wash & Iron" required class="sr-only">
+                            <div class="flex items-center justify-between mb-2">
+                                <i class="fas fa-shirt text-indigo-600 text-xl"></i>
+                                <span class="text-sm font-extrabold text-indigo-600">PKR 2,000</span>
+                            </div>
+                            <div class="font-bold text-slate-900">Wash &amp; Iron</div>
+                            <p class="text-xs text-slate-500 mt-1">Washed &amp; steam-ironed crisp</p>
+                        </label>
+
+                        <label class="option-card cursor-pointer border-2 border-slate-200 rounded-2xl p-4 block">
+                            <input type="radio" name="service_type" value="dry_cleaning" data-price="2500" data-label="Dry Cleaning" required class="sr-only">
+                            <div class="flex items-center justify-between mb-2">
+                                <i class="fas fa-wand-magic-sparkles text-violet-600 text-xl"></i>
+                                <span class="text-sm font-extrabold text-violet-600">PKR 2,500</span>
+                            </div>
+                            <div class="font-bold text-slate-900">Dry Cleaning</div>
+                            <p class="text-xs text-slate-500 mt-1">Delicate &amp; formal care</p>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Bag Quantity & Service Level -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-slate-800 text-sm font-bold uppercase tracking-wider mb-3">2. Number of Bags</label>
+                        <div class="flex items-center border-2 border-slate-200 rounded-xl p-2 justify-between bg-slate-50">
+                            <button type="button" id="bags-dec" class="w-10 h-10 rounded-lg bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100 transition">−</button>
+                            <div class="text-center">
+                                <input type="number" id="bags" name="bags" value="1" min="1" max="10" required
+                                       class="w-16 text-center text-xl font-extrabold text-slate-900 bg-transparent focus:outline-none">
+                                <p class="text-[11px] text-slate-500">1–10 bags</p>
+                            </div>
+                            <button type="button" id="bags-inc" class="w-10 h-10 rounded-lg bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100 transition">+</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-800 text-sm font-bold uppercase tracking-wider mb-3">3. Turnaround Speed</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="option-card cursor-pointer border-2 border-slate-200 rounded-xl p-3 block">
+                                <input type="radio" name="service_level" value="standard" data-surcharge="0" data-label="Standard (48h)" required class="sr-only">
+                                <div class="font-bold text-sm text-slate-900">Standard</div>
+                                <div class="text-xs text-slate-500">48h · Included</div>
+                            </label>
+                            <label class="option-card cursor-pointer border-2 border-slate-200 rounded-xl p-3 block">
+                                <input type="radio" name="service_level" value="express" data-surcharge="500" data-label="Express (24h)" required class="sr-only">
+                                <div class="font-bold text-sm text-slate-900">Express</div>
+                                <div class="text-xs font-bold text-amber-600">24h · +PKR 500/bag</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pickup Date & Time -->
+                <div>
+                    <label class="block text-slate-800 text-sm font-bold uppercase tracking-wider mb-3">4. Pickup Window (PKT)</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="pickup_date" class="block text-xs font-semibold text-slate-600 mb-1">Pickup Date</label>
+                            <input type="date" id="pickup_date" name="pickup_date" required
+                                   min="{{ min_date }}" max="{{ max_date }}" value="{{ min_date }}"
+                                   class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="pickup_time" class="block text-xs font-semibold text-slate-600 mb-1">Time Slot</label>
+                            <select id="pickup_time" name="pickup_time" required
+                                    class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                                <option value="">Select Time Slot</option>
+                                {% for slot in pickup_slots %}
+                                <option value="{{ slot }}">{{ slot }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div>
+                    <label for="special_instructions" class="block text-slate-800 text-sm font-bold uppercase tracking-wider mb-2">5. Special Instructions (Optional)</label>
+                    <textarea id="special_instructions" name="special_instructions" rows="3" maxlength="500"
+                              placeholder="Separate whites, gentle cycle for silk, call on arrival..."
+                              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"></textarea>
+                </div>
+
+                <!-- Payment Method -->
+                <div>
+                    <label class="block text-slate-800 text-sm font-bold uppercase tracking-wider mb-3">6. Payment Method</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <label class="option-card cursor-pointer border-2 border-slate-200 rounded-xl p-4 flex items-center gap-3">
+                            <input type="radio" name="payment_method" value="cod" required class="sr-only">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i class="fas fa-money-bill-wave text-lg"></i>
+                            </span>
+                            <div>
+                                <div class="font-bold text-slate-900 text-sm">Cash on Delivery</div>
+                                <div class="text-xs text-slate-500">Pay rider on delivery</div>
+                            </div>
+                        </label>
+
+                        <label class="option-card cursor-pointer border-2 border-slate-200 rounded-xl p-4 flex items-center gap-3">
+                            <input type="radio" name="payment_method" value="card" required class="sr-only">
+                            <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                <i class="fas fa-credit-card text-lg"></i>
+                            </span>
+                            <div>
+                                <div class="font-bold text-slate-900 text-sm">Credit / Debit Card</div>
+                                <div class="text-xs text-slate-500">Instant 3D card checkout</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Live Summary Card -->
+            <div class="lg:col-span-4 lg:sticky lg:top-24 tilt-scene">
+                <div data-tilt-3d data-tilt-max="4" class="card-3d bg-white rounded-2xl shadow-lg border border-slate-100 p-6">
+                    <h3 class="text-lg font-extrabold text-slate-900 mb-4 pb-3 border-b border-slate-100">Order Summary</h3>
+                    <div class="space-y-3 text-sm mb-6">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Service</span>
+                            <span id="sum-service" class="font-semibold text-slate-800">Select a service</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Turnaround</span>
+                            <span id="sum-level" class="font-semibold text-slate-800">Select speed</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Bags</span>
+                            <span id="sum-bags" class="font-semibold text-slate-800">1</span>
+                        </div>
+                        <div class="flex justify-between pt-3 border-t border-slate-100">
+                            <span class="font-bold text-slate-900">Estimated Total</span>
+                            <span id="sum-total" class="text-2xl font-extrabold text-blue-600">PKR 0</span>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="btn-lift w-full bg-blue-600 text-white py-3.5 px-4 rounded-xl font-bold hover:bg-blue-700 shadow-md">
+                        Confirm Pickup
+                    </button>
+                    <p class="text-xs text-slate-400 text-center mt-3">
+                        <i class="fas fa-map-marker-alt mr-1"></i>Pickup from {{ current_user.city }}
+                    </p>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('schedule-form');
+    const bagsInput = document.getElementById('bags');
+    const decBtn = document.getElementById('bags-dec');
+    const incBtn = document.getElementById('bags-inc');
+
+    function syncOptionCards() {
+        form.querySelectorAll('.option-card').forEach((card) => {
+            const input = card.querySelector('input[type="radio"]');
+            card.classList.toggle('is-selected', Boolean(input && input.checked));
+        });
+        updateSummary();
+    }
+
+    function updateSummary() {
+        const svc = form.querySelector('input[name="service_type"]:checked');
+        const lvl = form.querySelector('input[name="service_level"]:checked');
+        const bags = Math.min(10, Math.max(1, parseInt(bagsInput.value || '1', 10)));
+        bagsInput.value = bags;
+
+        document.getElementById('sum-service').textContent = svc ? svc.dataset.label : 'Select a service';
+        document.getElementById('sum-level').textContent = lvl ? lvl.dataset.label : 'Select speed';
+        document.getElementById('sum-bags').textContent = `${bags} bag${bags > 1 ? 's' : ''}`;
+
+        if (svc && lvl) {
+            const unit = parseInt(svc.dataset.price, 10) + parseInt(lvl.dataset.surcharge, 10);
+            const total = unit * bags;
+            document.getElementById('sum-total').textContent = `PKR ${total.toLocaleString()}`;
+        } else {
+            document.getElementById('sum-total').textContent = 'PKR 0';
+        }
+    }
+
+    form.querySelectorAll('input[type="radio"]').forEach((r) => {
+        r.addEventListener('change', syncOptionCards);
+    });
+
+    decBtn.addEventListener('click', () => {
+        bagsInput.value = Math.max(1, parseInt(bagsInput.value || '1', 10) - 1);
+        updateSummary();
+    });
+    incBtn.addEventListener('click', () => {
+        bagsInput.value = Math.min(10, parseInt(bagsInput.value || '1', 10) + 1);
+        updateSummary();
+    });
+    bagsInput.addEventListener('input', updateSummary);
+
+    // Preselect defaults smoothly for fast booking
+    const defaultSvc = form.querySelector('input[name="service_type"][value="wash_fold"]');
+    const defaultLvl = form.querySelector('input[name="service_level"][value="standard"]');
+    const defaultPay = form.querySelector('input[name="payment_method"][value="cod"]');
+    if (defaultSvc) defaultSvc.checked = true;
+    if (defaultLvl) defaultLvl.checked = true;
+    if (defaultPay) defaultPay.checked = true;
+    syncOptionCards();
+});
+</script>
+{% endblock %}

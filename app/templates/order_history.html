@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Order History - LaundryPak{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-3xl font-extrabold text-slate-900">Order History</h1>
+            <p class="text-slate-600 text-sm mt-1">Filter and track all your laundry pickups.</p>
+        </div>
+        <a href="{{ url_for('main.schedule_pickup') }}" class="btn-lift inline-flex items-center px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700">
+            <i class="fas fa-plus mr-2"></i>Schedule Pickup
+        </a>
+    </div>
+
+    <!-- Status Filter Pills -->
+    <div class="flex flex-wrap gap-2 mb-6">
+        <a href="{{ url_for('main.order_history') }}"
+           class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition {{ 'bg-blue-600 text-white border-blue-600' if not status_filter else 'bg-white text-slate-600 border-slate-200 hover:border-blue-300' }}">
+            All
+        </a>
+        {% for st in order_statuses %}
+        <a href="{{ url_for('main.order_history', status=st) }}"
+           class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition {{ 'bg-blue-600 text-white border-blue-600' if status_filter == st else 'bg-white text-slate-600 border-slate-200 hover:border-blue-300' }}">
+            {{ st.replace('_', ' ').title() }}
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if orders %}
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden divide-y divide-slate-100">
+        {% for order in orders %}
+        <div class="p-6 hover:bg-slate-50/70 transition">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex-1">
+                    <div class="flex items-center gap-2.5 flex-wrap mb-2">
+                        <h3 class="text-lg font-bold text-slate-900">Order #{{ order.id }}</h3>
+                        <span class="px-3 py-0.5 rounded-full text-xs font-bold border {{ order.status | status_color }}">
+                            {{ order.status.replace('_', ' ').title() }}
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ 'bg-emerald-100 text-emerald-700' if order.payment_status == 'paid' else 'bg-slate-100 text-slate-600' }}">
+                            {{ order.payment_status.title() }} ({{ order.payment_method.upper() }})
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm text-slate-600">
+                        <div><span class="font-semibold text-slate-800">Service:</span> {{ order.service_type.replace('_', ' ').title() }} ({{ order.bags }} bag{{ 's' if order.bags != 1 else '' }})</div>
+                        <div><span class="font-semibold text-slate-800">Speed:</span> {{ order.service_level.title() }}</div>
+                        <div><span class="font-semibold text-slate-800">Pickup:</span> {{ order.pickup_date.strftime('%b %d, %Y') }} · {{ order.pickup_time }}</div>
+                    </div>
+
+                    <p class="text-xs text-slate-400 mt-2">
+                        Placed {{ order.created_at | pkt_time }} PKT
+                    </p>
+                </div>
+
+                <div class="flex md:flex-col items-center md:items-end justify-between gap-3">
+                    <p class="text-xl font-extrabold text-slate-900">{{ order.total_amount | currency }}</p>
+                    <div class="flex items-center gap-2">
+                        {% if order.payment_method == 'card' and order.payment_status == 'pending' and order.status != 'cancelled' %}
+                        <a href="{{ url_for('main.checkout', order_id=order.id) }}"
+                           class="btn-lift bg-amber-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-amber-600">
+                            Pay Now
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('main.track_order', order_id=order.id) }}"
+                           class="btn-lift bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-700">
+                            Track Order
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-12 text-center">
+        <i class="fas fa-history text-6xl text-slate-200 mb-4"></i>
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">No Orders Found</h2>
+        <p class="text-slate-600 mb-6">
+            {% if status_filter %}No orders match "{{ status_filter.replace('_', ' ').title() }}".{% else %}Start by scheduling your first pickup!{% endif %}
+        </p>
+        <a href="{{ url_for('main.schedule_pickup') }}"
+           class="btn-lift inline-flex items-center bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700">
+            Schedule Pickup
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

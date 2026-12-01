@@ -1,0 +1,112 @@
+{% extends "admin/base.html" %}
+
+{% block page_title %}Customer: {{ customer.username }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <nav class="text-xs font-semibold text-slate-500 mb-3">
+        <a href="{{ url_for('admin.customers') }}" class="hover:text-slate-800">Customers</a>
+        <span class="mx-2">/</span>
+        <span class="text-slate-900">{{ customer.username }}</span>
+    </nav>
+
+    <div class="flex items-center gap-4">
+        <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center">
+            <span class="text-blue-600 font-extrabold text-2xl">{{ customer.username[0].upper() }}</span>
+        </div>
+        <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">{{ customer.username }}</h1>
+            <p class="text-sm text-slate-500">Customer since {{ customer.created_at | pkt_time('%B %Y') }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-1 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Contact Information</h3>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Email</label>
+                    <p class="text-slate-900 mt-0.5">{{ customer.email }}</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Phone</label>
+                    <p class="text-slate-900 mt-0.5">{{ customer.phone }}</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">City</label>
+                    <p class="text-slate-900 mt-0.5">{{ customer.city }}</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Address</label>
+                    <p class="text-slate-900 mt-0.5">{{ customer.address }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Customer Statistics</h3>
+            <div class="space-y-3 text-sm">
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-600">Total Orders</span>
+                    <span class="text-lg font-extrabold text-slate-900">{{ total_orders }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-600">Total Paid</span>
+                    <span class="text-lg font-extrabold text-blue-600">{{ total_spent | currency }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-600">Average Order</span>
+                    <span class="font-bold text-slate-900">{{ (total_spent / total_orders) | currency if total_orders > 0 else 'N/A' }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-600">Joined</span>
+                    <span class="text-slate-900">{{ customer.created_at | pkt_time('%b %d, %Y') }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-900">Order History</h3>
+            </div>
+
+            {% if orders %}
+            <div class="max-h-[520px] overflow-y-auto divide-y divide-slate-100">
+                {% for order in orders %}
+                <div class="px-6 py-4 hover:bg-slate-50 transition">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <h4 class="text-sm font-bold text-slate-900">Order #{{ order.id }}</h4>
+                                <span class="px-2.5 py-0.5 text-xs font-bold rounded-full border {{ order.status | status_color }}">
+                                    {{ order.status.replace('_', ' ').title() }}
+                                </span>
+                            </div>
+                            <p class="text-sm text-slate-600 mt-0.5">
+                                {{ order.service_type.replace('_', ' ').title() }} · {{ order.service_level.title() }} · {{ order.bags }} bag{{ 's' if order.bags != 1 else '' }}
+                            </p>
+                            <p class="text-xs text-slate-400">{{ order.created_at | pkt_time }} PKT</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-extrabold text-slate-900">{{ order.total_amount | currency }}</p>
+                            <p class="text-xs text-slate-500">{{ order.payment_method.upper() }} ({{ order.payment_status.title() }})</p>
+                        </div>
+                        <a href="{{ url_for('admin.order_detail', order_id=order.id) }}" class="text-sm font-semibold text-blue-600 hover:text-blue-800">Manage →</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="px-6 py-12 text-center text-slate-400 text-sm">
+                <i class="fas fa-shopping-bag text-4xl text-slate-200 mb-3 block"></i>
+                No orders found for this customer.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
