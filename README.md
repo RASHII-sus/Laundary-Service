@@ -126,9 +126,3 @@ The test suite runs against an isolated temporary SQLite database and covers CSR
 
 ---
 
-## Security Practices
-
-- **No committed secrets or databases:** `.env`, `instance/`, `*.db`, and private keys are excluded via `.gitignore`.
-- **CSRF protection:** Every state-changing form and JSON API endpoint enforces session CSRF tokens.
-- **Session hardening:** `HttpOnly` and `SameSite=Lax` cookies enabled by default (`Secure` configurable for HTTPS in production).
-- **Least privilege:** Separate `User` and `Admin` authentication loaders and route decorators.
