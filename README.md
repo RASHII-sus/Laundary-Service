@@ -21,14 +21,6 @@ A full-stack laundry service web application built with a modular **Flask Applic
 - **Computed Analytics:** 30-day PKT daily revenue chart, service & city performance, payment method breakdown, revenue growth rate, customer retention rate, and average fulfillment time.
 - **Staff Management:** `super_admin` accounts can provision additional admin staff from Admin Settings.
 
-### UI/UX & 2D/3D Animations
-- 3D perspective tilt cards with cursor-tracked specular highlights (`data-tilt-3d`).
-- Pure CSS 3D floating washer hero illustration with rotating drum and rising bubbles.
-- Interactive 3D flipping payment card (`rotateY(180deg)` on CVV focus).
-- Side-in scroll-reveal transitions (`.slide-in-left`, `.slide-in-right`, `.reveal`) and continuous pause-on-hover horizontal review marquee.
-- Category-aware animated flash toasts, responsive mobile navigation/sidebar drawers, and full `prefers-reduced-motion` accessibility support.
-
----
 
 ## Project Root Architecture
 
