@@ -45,24 +45,22 @@ body {
     transform: translateY(0) scale(1);
 }
 
-/* 3D Perspective Tilt Cards */
+/* 3D Perspective Tilt Cards (RAF-driven transform, CSS handles shadow & spotlight) */
 .tilt-scene {
     perspective: 1100px;
 }
 
 .card-3d {
     position: relative;
-    transform-style: preserve-3d;
     transition:
-        transform 0.25s var(--lp-ease-out),
-        box-shadow 0.3s var(--lp-ease-out),
+        box-shadow 0.35s var(--lp-ease-out),
         border-color 0.25s ease;
     will-change: transform;
 }
 
 .card-3d:hover {
     box-shadow:
-        0 20px 40px -15px rgba(37, 99, 235, 0.18),
+        0 22px 44px -16px rgba(37, 99, 235, 0.2),
         0 8px 18px -6px rgba(15, 23, 42, 0.08);
 }
 
@@ -73,11 +71,11 @@ body {
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.35s ease;
     background: radial-gradient(
-        circle at var(--shine-x, 50%) var(--shine-y, 50%),
-        rgba(255, 255, 255, 0.32),
-        transparent 60%
+        360px circle at var(--shine-x, 50%) var(--shine-y, 50%),
+        rgba(59, 130, 246, 0.09),
+        transparent 65%
     );
 }
 
@@ -86,7 +84,81 @@ body {
 }
 
 .card-3d-depth {
-    transform: translateZ(22px);
+    position: relative;
+    z-index: 1;
+}
+
+/* Photorealistic Before/After Split Comparison & Wipe */
+.photo-compare {
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+    touch-action: pan-y;
+}
+
+.photo-compare-before {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: inset(0 calc(100% - var(--split, 38%)) 0 0);
+}
+
+.photo-compare-before img {
+    filter: sepia(0.38) saturate(0.55) brightness(0.78) contrast(1.08);
+}
+
+/* Realistic subtle fabric wrinkle/stain vignette on Before half */
+.photo-compare-before::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 28% 58%, rgba(101, 67, 33, 0.36) 0%, transparent 24%),
+        radial-gradient(circle at 62% 38%, rgba(82, 54, 24, 0.28) 0%, transparent 20%),
+        linear-gradient(125deg, rgba(15, 23, 42, 0.14) 25%, transparent 45%, rgba(15, 23, 42, 0.12) 70%);
+    pointer-events: none;
+}
+
+.photo-compare-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split, 38%);
+    width: 2px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 12px rgba(15, 23, 42, 0.45);
+    pointer-events: none;
+    transform: translateX(-50%);
+    z-index: 10;
+}
+
+.photo-compare-handle {
+    position: absolute;
+    top: 50%;
+    left: var(--split, 38%);
+    transform: translate(-50%, -50%);
+    z-index: 15;
+    pointer-events: none;
+}
+
+@keyframes lpAutoCompareSweep {
+    0%, 10% {
+        --split: 68%;
+    }
+    45%, 60% {
+        --split: 18%;
+    }
+    90%, 100% {
+        --split: 68%;
+    }
+}
+
+.photo-zoom-img {
+    transition: transform 0.65s var(--lp-ease-out);
+}
+
+.card-3d:hover .photo-zoom-img {
+    transform: scale(1.05);
 }
 
 /* 3D Flip Payment Card */
@@ -167,8 +239,9 @@ body {
     transform-style: preserve-3d;
     animation: lpFloatSlow 6s ease-in-out infinite;
     box-shadow:
-        24px 28px 50px -12px rgba(15, 23, 42, 0.35),
-        inset 0 2px 6px rgba(255, 255, 255, 0.85);
+        0 28px 60px -12px rgba(2, 6, 23, 0.75),
+        0 0 36px -8px rgba(56, 189, 248, 0.28),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22);
 }
 
 .washer-drum-spin {
@@ -337,6 +410,157 @@ body {
     box-shadow: 0 20px 34px -14px rgba(37, 99, 235, 0.22);
 }
 
+/* Custom Brand Logo & Dirty-to-Clean Transformation Animations */
+@keyframes lpLogoSparkle {
+    0%, 100% {
+        transform: scale(0.9) rotate(0deg);
+        opacity: 0.8;
+    }
+    50% {
+        transform: scale(1.2) rotate(18deg);
+        opacity: 1;
+    }
+}
+
+.logo-sparkle {
+    transform-origin: center;
+    animation: lpLogoSparkle 2.8s ease-in-out infinite;
+}
+
+@keyframes lpCleanSweep {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(220%);
+    }
+}
+
+.clean-sweep-beam {
+    animation: lpCleanSweep 2.4s var(--lp-ease-out) infinite;
+}
+
+@keyframes lpWobbleDirty {
+    0%, 100% {
+        transform: rotate(-2deg) translateY(0px);
+    }
+    50% {
+        transform: rotate(2deg) translateY(-3px);
+    }
+}
+
+.dirty-garment-float {
+    animation: lpWobbleDirty 3.2s ease-in-out infinite;
+}
+
+@keyframes lpIronGlide {
+    0%, 100% {
+        transform: translateX(-14px) translateY(0px) rotate(-4deg);
+    }
+    50% {
+        transform: translateX(14px) translateY(-3px) rotate(3deg);
+    }
+}
+
+.iron-glide {
+    animation: lpIronGlide 2.2s ease-in-out infinite;
+}
+
+@keyframes lpSteamPuff {
+    0% {
+        transform: translateY(4px) scale(0.7);
+        opacity: 0;
+    }
+    40% {
+        opacity: 0.85;
+    }
+    100% {
+        transform: translateY(-18px) scale(1.3);
+        opacity: 0;
+    }
+}
+
+.steam-puff {
+    animation: lpSteamPuff 1.8s ease-out infinite;
+}
+
+@keyframes lpMistOrbit {
+    0% {
+        transform: rotate(0deg) scale(0.96);
+    }
+    50% {
+        transform: rotate(180deg) scale(1.04);
+    }
+    100% {
+        transform: rotate(360deg) scale(0.96);
+    }
+}
+
+.mist-orbit {
+    animation: lpMistOrbit 5s linear infinite;
+}
+
+@keyframes lpFoldPop {
+    0%, 100% {
+        transform: translateY(0px) scale(1);
+    }
+    50% {
+        transform: translateY(-4px) scale(1.03);
+    }
+}
+
+.clean-result-pop {
+    animation: lpFoldPop 3s ease-in-out infinite;
+}
+
+@keyframes lpServiceTransformCycle {
+    0%, 15% {
+        transform: translateX(0%) scale(0.96);
+        opacity: 0.92;
+    }
+    45%, 65% {
+        transform: translateX(0%) scale(1.03);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(0%) scale(0.96);
+        opacity: 0.92;
+    }
+}
+
+.transform-stage-active {
+    animation: lpServiceTransformCycle 3.4s ease-in-out infinite;
+}
+
+/* Multi-Stage Full-Page Scroll Transitions */
+.page-stage,
+.second-page-stage {
+    opacity: 0;
+    transform: translateY(38px) scale(0.99);
+    transition:
+        opacity 0.75s var(--lp-ease-out),
+        transform 0.75s var(--lp-ease-out);
+}
+
+.page-stage.is-revealed,
+.second-page-stage.is-revealed {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+@keyframes lpFloatCard {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+.hero-float-card {
+    animation: lpFloatCard 4.6s ease-in-out infinite;
+}
+
 /* Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
     html {
@@ -344,10 +568,21 @@ body {
     }
     .page-enter,
     .reveal,
+    .page-stage,
+    .second-page-stage,
+    .hero-float-card,
     .slide-in-left,
     .slide-in-right,
     .review-marquee-track,
     .review-card,
+    .logo-sparkle,
+    .clean-sweep-beam,
+    .dirty-garment-float,
+    .iron-glide,
+    .steam-puff,
+    .mist-orbit,
+    .clean-result-pop,
+    .transform-stage-active,
     .card-3d,
     .flip-card-inner,
     .washer-3d,

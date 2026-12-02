@@ -30,28 +30,73 @@
         nodes.forEach((el) => observer.observe(el));
     }
 
-    // 2. 3D Perspective Tilt Cards
+    // 2. Smooth RAF Spring-Interpolated Pointer-Following Cards
     function init3DTiltCards() {
         if (prefersReducedMotion) return;
         const cards = document.querySelectorAll('[data-tilt-3d]');
         cards.forEach((card) => {
-            const maxTilt = parseFloat(card.getAttribute('data-tilt-max') || '8');
+            const maxTilt = Math.min(4, parseFloat(card.getAttribute('data-tilt-max') || '2.8'));
+            let targetRx = 0;
+            let targetRy = 0;
+            let targetLift = 0;
+            let currentRx = 0;
+            let currentRy = 0;
+            let currentLift = 0;
+            let targetX = 50;
+            let targetY = 50;
+            let currentX = 50;
+            let currentY = 50;
+            let rafId = null;
+
+            function animate() {
+                const ease = 0.14;
+                currentRx += (targetRx - currentRx) * ease;
+                currentRy += (targetRy - currentRy) * ease;
+                currentLift += (targetLift - currentLift) * ease;
+                currentX += (targetX - currentX) * 0.2;
+                currentY += (targetY - currentY) * 0.2;
+
+                card.style.transform = `perspective(1100px) rotateX(${currentRx.toFixed(2)}deg) rotateY(${currentRy.toFixed(2)}deg) translateY(${currentLift.toFixed(2)}px)`;
+                card.style.setProperty('--shine-x', `${currentX.toFixed(1)}%`);
+                card.style.setProperty('--shine-y', `${currentY.toFixed(1)}%`);
+
+                const settled =
+                    Math.abs(targetRx - currentRx) < 0.02 &&
+                    Math.abs(targetRy - currentRy) < 0.02 &&
+                    Math.abs(targetLift - currentLift) < 0.04;
+
+                if (settled && targetLift === 0) {
+                    card.style.transform = '';
+                    rafId = null;
+                    return;
+                }
+                rafId = requestAnimationFrame(animate);
+            }
+
+            function ensureRaf() {
+                if (!rafId) rafId = requestAnimationFrame(animate);
+            }
 
             card.addEventListener('mousemove', (e) => {
                 const rect = card.getBoundingClientRect();
-                const x = (e.clientX - rect.left) / rect.width;
-                const y = (e.clientY - rect.top) / rect.height;
+                const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+                const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
 
-                const rotateY = (x - 0.5) * (maxTilt * 2);
-                const rotateX = (0.5 - y) * (maxTilt * 2);
-
-                card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
-                card.style.setProperty('--shine-x', `${(x * 100).toFixed(1)}%`);
-                card.style.setProperty('--shine-y', `${(y * 100).toFixed(1)}%`);
+                targetRy = (x - 0.5) * (maxTilt * 2);
+                targetRx = (0.5 - y) * (maxTilt * 2);
+                targetLift = -5;
+                targetX = x * 100;
+                targetY = y * 100;
+                ensureRaf();
             });
 
             card.addEventListener('mouseleave', () => {
-                card.style.transform = 'rotateX(0deg) rotateY(0deg) translateY(0px)';
+                targetRx = 0;
+                targetRy = 0;
+                targetLift = 0;
+                targetX = 50;
+                targetY = 50;
+                ensureRaf();
             });
         });
     }
@@ -154,11 +199,55 @@
         });
     }
 
+    // 6. User-Controlled Before/After Photo Comparison Slider (no auto-sweep)
+    function initPhotoComparisons() {
+        const nodes = document.querySelectorAll('[data-photo-compare]');
+        nodes.forEach((box) => {
+            let currentPct = 50;
+            let targetPct = 50;
+            let rafId = null;
+
+            box.style.setProperty('--split', '50%');
+
+            function animateSplit() {
+                currentPct += (targetPct - currentPct) * 0.22;
+                box.style.setProperty('--split', `${currentPct.toFixed(2)}%`);
+                if (Math.abs(targetPct - currentPct) < 0.08) {
+                    box.style.setProperty('--split', `${targetPct.toFixed(2)}%`);
+                    rafId = null;
+                    return;
+                }
+                rafId = requestAnimationFrame(animateSplit);
+            }
+
+            function setSplitFromPointer(clientX) {
+                const rect = box.getBoundingClientRect();
+                if (!rect.width) return;
+                const pct = ((clientX - rect.left) / rect.width) * 100;
+                targetPct = Math.min(96, Math.max(4, pct));
+                if (prefersReducedMotion) {
+                    box.style.setProperty('--split', `${targetPct.toFixed(2)}%`);
+                } else if (!rafId) {
+                    rafId = requestAnimationFrame(animateSplit);
+                }
+            }
+
+            box.addEventListener('pointerdown', (e) => {
+                box.setPointerCapture && box.setPointerCapture(e.pointerId);
+                setSplitFromPointer(e.clientX);
+            });
+            box.addEventListener('pointermove', (e) => {
+                setSplitFromPointer(e.clientX);
+            });
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initScrollReveal();
         init3DTiltCards();
         initToasts();
         initMenus();
         initFormLoadingStates();
+        initPhotoComparisons();
     });
 })();

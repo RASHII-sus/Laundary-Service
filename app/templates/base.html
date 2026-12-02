@@ -17,11 +17,31 @@
     <nav class="sticky top-0 z-40 bg-blue-700/95 backdrop-blur-md text-white shadow-lg border-b border-blue-500/30">
         <div class="container mx-auto px-4">
             <div class="flex justify-between items-center h-16">
-                <a href="{{ url_for('main.home') }}" class="flex items-center gap-2.5 text-xl font-extrabold tracking-tight hover:opacity-90 transition">
-                    <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shadow-inner">
-                        <i class="fas fa-tshirt text-white text-base"></i>
+                <a href="{{ url_for('main.home') }}" class="group flex items-center gap-3 hover:opacity-95 transition">
+                    <span class="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 p-[2px] shadow-lg shadow-blue-950/30 group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-300">
+                        <span class="w-full h-full rounded-[14px] bg-gradient-to-br from-blue-600/90 to-indigo-800/95 flex items-center justify-center relative overflow-hidden">
+                            <svg viewBox="0 0 36 36" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <!-- Swirling Fresh Water Ring -->
+                                <circle cx="18" cy="18" r="13" stroke="url(#lpLogoRing)" stroke-width="1.8" stroke-dasharray="18 6" opacity="0.85"/>
+                                <!-- Crisp Folded Shirt Silhouette -->
+                                <path d="M12.5 11.5L15.2 10C16 11.2 17 11.7 18 11.7C19 11.7 20 11.2 20.8 10L23.5 11.5L26 14.8L23.6 16.4L22.5 15.1V24.5C22.5 25.1 22.1 25.5 21.5 25.5H14.5C13.9 25.5 13.5 25.1 13.5 24.5V15.1L12.4 16.4L10 14.8L12.5 11.5Z" fill="white" fill-opacity="0.96"/>
+                                <!-- Animated Sparkle -->
+                                <path class="logo-sparkle" d="M27.5 7.5L28.2 9.3L30 10L28.2 10.7L27.5 12.5L26.8 10.7L25 10L26.8 9.3L27.5 7.5Z" fill="#7DD3FC"/>
+                                <defs>
+                                    <linearGradient id="lpLogoRing" x1="5" y1="5" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#7DD3FC"/>
+                                        <stop offset="1" stop-color="#C4B5FD"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </span>
                     </span>
-                    <span>LaundryPak</span>
+                    <span class="flex flex-col leading-none">
+                        <span class="text-xl font-extrabold tracking-tight">
+                            <span class="text-white">Laundry</span><span class="text-sky-300">Pak</span>
+                        </span>
+                        <span class="text-[9px] font-bold uppercase tracking-[0.22em] text-blue-200/85 mt-0.5">Smart Garment Care</span>
+                    </span>
                 </a>
 
                 <!-- Desktop Navigation -->
@@ -135,33 +155,81 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="bg-slate-900 text-slate-300 mt-16 border-t border-slate-800">
+    <footer class="bg-slate-950 text-slate-300 mt-16 border-t border-slate-800/80">
         <div class="container mx-auto px-4 py-10">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Brand -->
                 <div>
-                    <h3 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
-                        <i class="fas fa-tshirt text-blue-400"></i>LaundryPak
-                    </h3>
-                    <p class="text-sm text-slate-400 leading-relaxed">
-                        Doorstep laundry pickup, care, and delivery across major Pakistani cities.
+                    <a href="{{ url_for('main.home') }}" class="inline-flex items-center gap-2.5 mb-3">
+                        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 p-[1.5px]">
+                            <span class="w-full h-full rounded-[10px] bg-slate-900 flex items-center justify-center">
+                                <i class="fas fa-tshirt text-white text-xs"></i>
+                            </span>
+                        </span>
+                        <span class="text-lg font-extrabold tracking-tight text-white">Laundry<span class="text-sky-400">Pak</span></span>
+                    </a>
+                    <p class="text-sm text-slate-400 leading-relaxed max-w-xs">
+                        Doorstep laundry pickup, care, and tracked delivery across Pakistan.
                     </p>
+                    <p class="text-xs text-slate-500 mt-2">Daily Pickups · 9:00 AM – 7:00 PM PKT</p>
                 </div>
+
+                <!-- Coverage & Quick Links -->
                 <div>
-                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-200 mb-3">Services</h3>
-                    <ul class="text-sm text-slate-400 space-y-2">
-                        <li>Wash &amp; Fold — PKR 1,500 / bag</li>
-                        <li>Wash &amp; Iron — PKR 2,000 / bag</li>
-                        <li>Dry Cleaning — PKR 2,500 / bag</li>
+                    <h4 class="text-xs font-bold uppercase tracking-widest text-slate-200 mb-3">Service Areas</h4>
+                    <p class="text-sm text-slate-400 leading-relaxed mb-3">
+                        Karachi · Lahore · Islamabad · Rawalpindi · Faisalabad · Multan · Peshawar · Quetta
+                    </p>
+                    <div class="flex flex-wrap gap-4 text-xs font-semibold text-slate-400">
+                        <a href="{{ url_for('main.home') }}#services" class="hover:text-white transition">Services</a>
+                        <a href="{{ url_for('main.home') }}#how-it-works" class="hover:text-white transition">How It Works</a>
+                        <a href="{{ url_for('main.home') }}#reviews" class="hover:text-white transition">Reviews</a>
+                        <a href="{{ url_for('main.schedule_pickup') if current_user.is_authenticated and current_user.__class__.__name__ != 'Admin' else url_for('auth.register') }}" class="text-sky-400 hover:text-sky-300 transition">Book Pickup</a>
+                    </div>
+                </div>
+
+                <!-- Support -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-widest text-slate-200 mb-3">Support</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li>
+                            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=luxereshii@gmail.com" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-2 hover:text-white transition">
+                                <i class="fas fa-envelope text-sky-400 text-xs"></i>
+                                <span>luxereshii@gmail.com</span>
+                            </a>
+                        </li>
+                        <li class="inline-flex items-center gap-2">
+                            <i class="fas fa-phone text-sky-400 text-xs"></i>
+                            <span>+92 300 1234567</span>
+                        </li>
                     </ul>
-                </div>
-                <div>
-                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-200 mb-3">Support</h3>
-                    <p class="text-sm text-slate-400"><i class="fas fa-phone mr-2 text-blue-400"></i>+92 300 1234567</p>
-                    <p class="text-sm text-slate-400 mt-1.5"><i class="fas fa-envelope mr-2 text-blue-400"></i>support@laundrypak.com</p>
+                    <p class="text-xs text-slate-500 mt-2">Payments: Cash on Delivery &amp; Card</p>
                 </div>
             </div>
-            <div class="border-t border-slate-800 mt-8 pt-6 text-center text-xs text-slate-500">
+
+            <!-- Compact Bottom Bar with Developer Credit -->
+            <div class="border-t border-slate-800/80 mt-8 pt-5 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-500">
                 <p>&copy; {{ pkt_now().year }} LaundryPak. All rights reserved.</p>
+
+                <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-slate-400">
+                    <span>
+                        Built by <strong class="text-slate-200 font-semibold">Rashid Islam</strong> · Full-Stack Developer
+                    </span>
+                    <span class="text-slate-700">|</span>
+                    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=mrrashidk007@gmail.com" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 transition">
+                        <i class="fas fa-envelope"></i> Email
+                    </a>
+                    <a href="https://github.com/RASHII-sus" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1 text-slate-300 hover:text-white transition">
+                        <i class="fab fa-github"></i> GitHub
+                    </a>
+                    <a href="#top" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;"
+                       class="text-slate-400 hover:text-white transition ml-1">
+                        <i class="fas fa-arrow-up"></i> Top
+                    </a>
+                </div>
             </div>
         </div>
     </footer>

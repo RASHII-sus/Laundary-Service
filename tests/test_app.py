@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from werkzeug.security import generate_password_hash  # noqa: E402
+from werkzeug.security import generate_password_hash  
 
 from app import create_app  # noqa: E402
 from app.extensions import db  # noqa: E402

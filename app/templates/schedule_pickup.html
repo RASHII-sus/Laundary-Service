@@ -74,9 +74,9 @@
                                 <div class="text-xs text-slate-500">48h · Included</div>
                             </label>
                             <label class="option-card cursor-pointer border-2 border-slate-200 rounded-xl p-3 block">
-                                <input type="radio" name="service_level" value="express" data-surcharge="500" data-label="Express (24h)" required class="sr-only">
+                                <input id="express-level-input" type="radio" name="service_level" value="express" data-surcharge="500" data-label="Express (24h)" required class="sr-only">
                                 <div class="font-bold text-sm text-slate-900">Express</div>
-                                <div class="text-xs font-bold text-amber-600">24h · +PKR 500/bag</div>
+                                <div id="express-level-sub" class="text-xs font-bold text-amber-600">24h · +PKR 500/bag</div>
                             </label>
                         </div>
                     </div>
@@ -192,6 +192,14 @@ document.addEventListener('DOMContentLoaded', function () {
             const input = card.querySelector('input[type="radio"]');
             card.classList.toggle('is-selected', Boolean(input && input.checked));
         });
+        const svc = form.querySelector('input[name="service_type"]:checked');
+        const expInput = document.getElementById('express-level-input');
+        const expSub = document.getElementById('express-level-sub');
+        if (svc && expInput && expSub) {
+            const isDry = svc.value === 'dry_cleaning';
+            expInput.dataset.label = isDry ? 'Express (1–2h Dry Clean)' : 'Express (24h)';
+            expSub.textContent = isDry ? '1–2h · +PKR 500/bag' : '24h · +PKR 500/bag';
+        }
         updateSummary();
     }
 
@@ -228,8 +236,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     bagsInput.addEventListener('input', updateSummary);
 
-    // Preselect defaults smoothly for fast booking
-    const defaultSvc = form.querySelector('input[name="service_type"][value="wash_fold"]');
+    // Preselect from ?service=... query param or defaults
+    const params = new URLSearchParams(window.location.search);
+    const requestedSvc = params.get('service');
+    const defaultSvc =
+        (requestedSvc && form.querySelector(`input[name="service_type"][value="${requestedSvc}"]`)) ||
+        form.querySelector('input[name="service_type"][value="wash_fold"]');
     const defaultLvl = form.querySelector('input[name="service_level"][value="standard"]');
     const defaultPay = form.querySelector('input[name="payment_method"][value="cod"]');
     if (defaultSvc) defaultSvc.checked = true;

@@ -1,207 +1,506 @@
 {% extends "base.html" %}
 
 {% block content %}
-<!-- Hero Section with 3D Interactive Washing Drum -->
-<section class="relative overflow-hidden bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-900 text-white">
-    <div class="absolute inset-0 opacity-20 pointer-events-none"
-         style="background-image: radial-gradient(circle at 20% 25%, #93c5fd 0%, transparent 40%), radial-gradient(circle at 80% 70%, #818cf8 0%, transparent 45%);"></div>
+<!-- Fixed 5-Stage Page Indicator -->
+<div id="page-dots" class="hidden lg:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col gap-3 bg-slate-900/75 backdrop-blur-md px-2.5 py-3 rounded-full border border-white/15 shadow-lg">
+    <button type="button" data-stage-dot="0" title="Overview" aria-label="Scroll to Overview"
+            class="stage-dot w-2.5 h-6 rounded-full bg-sky-400 transition-all duration-300"></button>
+    <button type="button" data-stage-dot="1" title="Our Services" aria-label="Scroll to Our Services"
+            class="stage-dot w-2.5 h-2.5 rounded-full bg-white/40 hover:bg-white/75 transition-all duration-300"></button>
+    <button type="button" data-stage-dot="2" title="How It Works" aria-label="Scroll to How It Works"
+            class="stage-dot w-2.5 h-2.5 rounded-full bg-white/40 hover:bg-white/75 transition-all duration-300"></button>
+    <button type="button" data-stage-dot="3" title="Turnaround Speed" aria-label="Scroll to Turnaround Speed"
+            class="stage-dot w-2.5 h-2.5 rounded-full bg-white/40 hover:bg-white/75 transition-all duration-300"></button>
+    <button type="button" data-stage-dot="4" title="Customer Reviews" aria-label="Scroll to Customer Reviews"
+            class="stage-dot w-2.5 h-2.5 rounded-full bg-white/40 hover:bg-white/75 transition-all duration-300"></button>
+</div>
 
-    <div class="container mx-auto px-4 py-16 lg:py-24 relative z-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div class="lg:col-span-7 text-center lg:text-left">
-                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-semibold uppercase tracking-wider mb-6">
+<!-- PAGE 1: Full-Viewport Landing Hero (only this section visible above the fold) -->
+<section id="hero-page" class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 text-white min-h-[calc(100vh-4rem)] flex flex-col justify-between">
+    <!-- Ambient Lighting & Subtle Grid -->
+    <div class="absolute inset-0 opacity-25 pointer-events-none"
+         style="background-image: radial-gradient(circle at 18% 25%, #38bdf8 0%, transparent 42%), radial-gradient(circle at 82% 72%, #818cf8 0%, transparent 45%);"></div>
+    <div class="absolute inset-0 opacity-[0.06] pointer-events-none"
+         style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 48px 48px;"></div>
+
+    <div class="container mx-auto px-4 pt-10 pb-6 lg:py-12 my-auto relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <!-- Left Column -->
+            <div class="lg:col-span-6 text-center lg:text-left">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-xs font-semibold uppercase tracking-wider mb-6 text-sky-200">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     Serving 8 Major Cities Across Pakistan
                 </span>
-                <h1 class="text-4xl md:text-6xl font-extrabold leading-tight tracking-tight mb-6">
-                    Crisp, Fresh Laundry <span class="text-sky-300">Delivered</span> to Your Door
+
+                <h1 class="text-4xl sm:text-5xl xl:text-6xl font-extrabold leading-[1.1] tracking-tight mb-5">
+                    Smart Garment Care, <span class="bg-gradient-to-r from-sky-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">Delivered Spotless</span>
                 </h1>
-                <p class="text-lg md:text-xl text-blue-100 max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
-                    Schedule a doorstep pickup in seconds, track every wash stage live, and pay via Cash on Delivery or Card.
+
+                <p class="text-base sm:text-lg text-slate-300 max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                    Schedule a 2-hour doorstep pickup in seconds, track every wash stage live in PKT, and enjoy crisp, hygienically finished clothes at transparent PKR pricing.
                 </p>
 
-                <div class="flex flex-wrap justify-center lg:justify-start gap-4">
+                <!-- Primary & Secondary CTAs -->
+                <div class="flex flex-wrap justify-center lg:justify-start gap-3.5 mb-8">
                     {% if not current_user.is_authenticated %}
-                        <a href="{{ url_for('auth.register') }}" class="btn-lift bg-white text-blue-700 px-8 py-3.5 rounded-xl font-bold shadow-lg hover:bg-blue-50">
-                            Get Started <i class="fas fa-arrow-right ml-2"></i>
+                        <a href="{{ url_for('auth.register') }}" class="btn-lift bg-blue-600 text-white px-7 py-3.5 rounded-xl font-bold shadow-lg shadow-blue-950/50 hover:bg-blue-500">
+                            Get Started Free <i class="fas fa-arrow-right ml-2"></i>
                         </a>
-                        <a href="{{ url_for('auth.login') }}" class="btn-lift border-2 border-white/60 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-white/10">
+                        <a href="{{ url_for('auth.login') }}" class="btn-lift border border-white/25 bg-white/5 text-white px-6 py-3.5 rounded-xl font-bold hover:bg-white/10">
                             Customer Login
                         </a>
                     {% elif current_user.__class__.__name__ == 'Admin' %}
-                        <a href="{{ url_for('admin.dashboard') }}" class="btn-lift bg-white text-blue-700 px-8 py-3.5 rounded-xl font-bold shadow-lg hover:bg-blue-50">
+                        <a href="{{ url_for('admin.dashboard') }}" class="btn-lift bg-blue-600 text-white px-7 py-3.5 rounded-xl font-bold shadow-lg hover:bg-blue-500">
                             Open Admin Dashboard <i class="fas fa-arrow-right ml-2"></i>
                         </a>
                     {% else %}
-                        <a href="{{ url_for('main.schedule_pickup') }}" class="btn-lift bg-white text-blue-700 px-8 py-3.5 rounded-xl font-bold shadow-lg hover:bg-blue-50">
+                        <a href="{{ url_for('main.schedule_pickup') }}" class="btn-lift bg-blue-600 text-white px-7 py-3.5 rounded-xl font-bold shadow-lg shadow-blue-950/50 hover:bg-blue-500">
                             <i class="fas fa-calendar-plus mr-2"></i>Schedule Pickup
                         </a>
-                        <a href="{{ url_for('main.dashboard') }}" class="btn-lift border-2 border-white/60 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-white/10">
+                        <a href="{{ url_for('main.dashboard') }}" class="btn-lift border border-white/25 bg-white/5 text-white px-6 py-3.5 rounded-xl font-bold hover:bg-white/10">
                             My Dashboard
                         </a>
                     {% endif %}
+                    <button type="button" id="hero-explore-btn"
+                            class="px-5 py-3.5 rounded-xl font-semibold text-sky-300 hover:text-white hover:bg-white/5 transition text-sm">
+                        Explore Services <i class="fas fa-chevron-down ml-1.5"></i>
+                    </button>
+                </div>
+
+                <!-- Trust Stats Row -->
+                <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto lg:mx-0">
+                    <div class="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-left">
+                        <p class="text-lg sm:text-xl font-extrabold text-white">{{ avg_rating }}<span class="text-amber-400">★</span></p>
+                        <p class="text-[11px] text-slate-400 font-medium">Customer Rating</p>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-left">
+                        <p class="text-lg sm:text-xl font-extrabold text-sky-300">1–2 hr</p>
+                        <p class="text-[11px] text-slate-400 font-medium">Dry Clean Express</p>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-left">
+                        <p class="text-lg sm:text-xl font-extrabold text-emerald-300">COD &amp; Card</p>
+                        <p class="text-[11px] text-slate-400 font-medium">Flexible Pay</p>
+                    </div>
                 </div>
             </div>
 
-            <!-- 3D Washing Machine Illustration -->
-            <div class="lg:col-span-5 flex justify-center">
-                <div class="washer-stage relative w-72 h-80 flex items-center justify-center">
+            <!-- Right Column: Theme-Matched Dark Glassmorphic 3D Smart Washer -->
+            <div class="lg:col-span-6 flex justify-center">
+                <div class="washer-stage relative w-[330px] sm:w-[390px] lg:w-[440px] h-[390px] sm:h-[430px] lg:h-[470px] flex items-center justify-center">
+                    <!-- Ambient Glow Behind Washer -->
+                    <div class="absolute w-80 h-80 lg:w-96 lg:h-96 rounded-full bg-sky-500/25 blur-3xl pointer-events-none"></div>
+
                     <!-- Floating Rising Bubbles -->
-                    <span class="bubble-rise absolute -top-2 left-10 w-5 h-5 rounded-full bg-white/30 backdrop-blur-sm border border-white/40" style="--bubble-dur: 3.6s; --bubble-delay: 0s;"></span>
-                    <span class="bubble-rise absolute top-10 right-6 w-7 h-7 rounded-full bg-sky-200/30 backdrop-blur-sm border border-white/40" style="--bubble-dur: 4.4s; --bubble-delay: 1.1s;"></span>
-                    <span class="bubble-rise absolute bottom-12 left-4 w-4 h-4 rounded-full bg-white/40" style="--bubble-dur: 3.2s; --bubble-delay: 0.6s;"></span>
+                    <span class="bubble-rise absolute top-2 left-10 w-5 h-5 rounded-full bg-sky-300/30 backdrop-blur-sm border border-sky-200/40" style="--bubble-dur: 3.6s; --bubble-delay: 0s;"></span>
+                    <span class="bubble-rise absolute top-14 right-6 w-7 h-7 rounded-full bg-indigo-300/25 backdrop-blur-sm border border-white/30" style="--bubble-dur: 4.4s; --bubble-delay: 1.1s;"></span>
+                    <span class="bubble-rise absolute bottom-16 left-4 w-4 h-4 rounded-full bg-sky-200/40" style="--bubble-dur: 3.2s; --bubble-delay: 0.6s;"></span>
+                    <span class="bubble-rise absolute bottom-24 right-8 w-3.5 h-3.5 rounded-full bg-emerald-300/35" style="--bubble-dur: 3.9s; --bubble-delay: 1.7s;"></span>
 
-                    <!-- 3D Washer Body -->
-                    <div class="washer-3d relative w-64 h-72 rounded-3xl bg-gradient-to-b from-slate-100 to-slate-200 p-5 border border-white/80 flex flex-col justify-between">
-                        <!-- Control Panel -->
-                        <div class="flex items-center justify-between border-b border-slate-300/70 pb-3">
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-                                <span class="text-[11px] font-bold text-slate-600 ml-1">40°C ECO</span>
+                    <!-- Dark Glassmorphic 3D Washer Body -->
+                    <div class="washer-3d relative w-[300px] sm:w-[345px] lg:w-[375px] h-[345px] sm:h-[385px] lg:h-[415px] rounded-[2rem] bg-gradient-to-b from-slate-900/95 via-slate-900/90 to-indigo-950/95 backdrop-blur-xl p-6 border border-white/20 flex flex-col justify-between text-white">
+                        <!-- Top Telemetry Bar -->
+                        <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]"></span>
+                                <span class="w-3 h-3 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"></span>
+                                <span class="text-xs font-bold text-slate-200 ml-1">40°C ECO</span>
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-extrabold tracking-wide">A+++</span>
                             </div>
-                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 shadow-inner border-2 border-white"></div>
+                            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-600 shadow-lg shadow-blue-900/60 border border-white/30 flex items-center justify-center">
+                                <span class="w-1.5 h-3.5 rounded-full bg-white/90 rotate-45"></span>
+                            </div>
                         </div>
 
-                        <!-- Rotating Glass Drum -->
-                        <div class="mx-auto my-auto w-40 h-40 rounded-full bg-gradient-to-br from-slate-300 to-slate-400 p-2.5 shadow-inner flex items-center justify-center">
-                            <div class="w-full h-full rounded-full bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 p-2 relative overflow-hidden shadow-inner">
-                                <div class="washer-drum-spin w-full h-full rounded-full border-4 border-dashed border-white/40 flex items-center justify-center relative">
-                                    <i class="fas fa-tshirt text-white/85 text-3xl -rotate-12"></i>
-                                    <span class="absolute top-3 left-5 w-4 h-4 rounded-full bg-white/40"></span>
-                                    <span class="absolute bottom-4 right-5 w-3 h-3 rounded-full bg-sky-200/60"></span>
+                        <!-- Illuminated Rotating Glass Drum -->
+                        <div class="mx-auto my-auto w-48 h-48 sm:w-52 sm:h-52 lg:w-56 lg:h-56 rounded-full bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 p-3 shadow-[inset_0_2px_12px_rgba(0,0,0,0.75),0_0_28px_rgba(56,189,248,0.25)] border border-white/15 flex items-center justify-center">
+                            <div class="w-full h-full rounded-full bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 p-2.5 relative overflow-hidden shadow-inner">
+                                <div class="washer-drum-spin w-full h-full rounded-full border-4 border-dashed border-white/45 flex items-center justify-center relative">
+                                    <i class="fas fa-tshirt text-white/95 text-5xl -rotate-12 drop-shadow"></i>
+                                    <span class="absolute top-5 left-7 w-4 h-4 rounded-full bg-white/45"></span>
+                                    <span class="absolute bottom-6 right-7 w-3.5 h-3.5 rounded-full bg-sky-200/75"></span>
                                 </div>
-                                <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/35 pointer-events-none rounded-full"></div>
+                                <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/30 pointer-events-none rounded-full"></div>
                             </div>
                         </div>
 
-                        <!-- Bottom Status Strip -->
-                        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
-                            <span>LaundryPak Pro</span>
-                            <span class="text-blue-600">24h Express Ready</span>
+                        <!-- Bottom Brand Strip (Matches Header Identity) -->
+                        <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-sm">
+                                    <i class="fas fa-tshirt text-[10px] text-white"></i>
+                                </span>
+                                <span class="text-sm font-extrabold tracking-tight text-white">Laundry<span class="text-sky-300">Pak</span></span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-sky-400/15 border border-sky-400/30 text-[11px] font-bold text-sky-300">1–2h Dry Clean</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Bottom Scroll-to-Services Cue -->
+    <div class="relative z-10 pb-6 flex justify-center">
+        <button type="button" id="scroll-to-services-btn"
+                class="group inline-flex flex-col items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white transition">
+            <span class="px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm group-hover:bg-white/15 transition">
+                Scroll down for Our Services
+            </span>
+            <i class="fas fa-chevron-down text-sky-300 animate-bounce text-sm"></i>
+        </button>
+    </div>
 </section>
 
-<!-- Services Section with 3D Tilt Cards -->
-<section class="container mx-auto px-4 py-16">
+<!-- PAGE 2: Our Services + Manual Inspection Studio -->
+<section id="services" class="page-stage container mx-auto px-4 py-16 min-h-[calc(100vh-4rem)] flex flex-col justify-center">
     <div class="text-center mb-14 reveal">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
+            <i class="fas fa-wand-magic-sparkles"></i> From Stained to Spotless
+        </span>
         <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3">Our Services</h2>
-        <p class="text-slate-600 max-w-xl mx-auto">Transparent per-bag pricing in PKR with careful sorting, eco-friendly detergents, and doorstep delivery.</p>
+        <p class="text-slate-600 max-w-xl mx-auto">Hover or slide across any service photo to compare before &amp; after results, then book in one click.</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20 tilt-scene">
-        <div data-tilt-3d class="reveal card-3d bg-white rounded-2xl border border-slate-100 shadow-md p-8 text-center" style="--reveal-delay: 0ms;">
-            <div class="card-3d-depth">
-                <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-5 shadow-sm">
-                    <i class="fas fa-tshirt text-3xl"></i>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-14 tilt-scene">
+        {% set service_cards = [
+            {
+                'slug': 'wash_fold',
+                'title': 'Wash & Fold',
+                'price': 'PKR 1,500',
+                'desc': 'Everyday cottons & linens deep-washed, tumble dried, and neatly folded.',
+                'img': 'images/wash-fold.jpg',
+                'before_label': 'Worn & Stained',
+                'after_label': 'Fresh & Folded',
+                'popular': False
+            },
+            {
+                'slug': 'wash_iron',
+                'title': 'Wash & Iron',
+                'price': 'PKR 2,000',
+                'desc': 'Deep cleaned and crisp steam-pressed ready for office or formal events.',
+                'img': 'images/wash-iron.jpg',
+                'before_label': 'Creased',
+                'after_label': 'Steam Pressed',
+                'popular': True
+            },
+            {
+                'slug': 'dry_cleaning',
+                'title': 'Dry Cleaning',
+                'price': 'PKR 2,500',
+                'desc': 'Eco-solvent care for tailored suits, silks, sherwanis, and delicate wear.',
+                'img': 'images/dry-cleaning.jpg',
+                'before_label': 'Spotted',
+                'after_label': 'Atelier Finish',
+                'popular': False
+            }
+        ] %}
+
+        {% for card in service_cards %}
+        <div data-tilt-3d data-tilt-max="2.5"
+             class="reveal card-3d bg-white rounded-3xl border {{ 'border-2 border-blue-500/40 shadow-lg' if card.popular else 'border-slate-200/80 shadow-md' }} overflow-hidden flex flex-col relative"
+             style="--reveal-delay: {{ loop.index0 * 90 }}ms;">
+            {% if card.popular %}
+            <span class="absolute top-3 right-3 z-20 px-3 py-1 rounded-full bg-blue-600 text-white text-[11px] font-bold shadow">Most Popular</span>
+            {% endif %}
+
+            <!-- Interactive Before/After Real Photo Comparison -->
+            <div data-photo-compare class="photo-compare aspect-[16/10] w-full bg-slate-200 cursor-ew-resize relative">
+                <!-- Clean After Image -->
+                <img src="{{ url_for('static', filename=card.img) }}" alt="{{ card.title }} fresh result"
+                     class="photo-zoom-img w-full h-full object-cover" loading="lazy">
+
+                <!-- Before Filtered Layer -->
+                <div class="photo-compare-before">
+                    <img src="{{ url_for('static', filename=card.img) }}" alt="{{ card.title }} before wash"
+                         class="photo-zoom-img w-full h-full object-cover" loading="lazy">
                 </div>
-                <h3 class="text-xl font-bold text-slate-900 mb-2">Wash &amp; Fold</h3>
-                <p class="text-slate-600 text-sm mb-6">Everyday garments washed fresh, dried gently, and folded neatly.</p>
-                <p class="text-3xl font-extrabold text-blue-600">PKR 1,500</p>
-                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1">per bag</p>
+
+                <!-- Vertical Divider & Handle -->
+                <div class="photo-compare-divider"></div>
+                <div class="photo-compare-handle w-7 h-7 rounded-full bg-white text-blue-600 shadow-lg border border-slate-200 flex items-center justify-center text-[10px]">
+                    <i class="fas fa-arrows-left-right"></i>
+                </div>
+
+                <!-- Labels -->
+                <span class="absolute bottom-2.5 left-2.5 z-20 px-2 py-0.5 rounded-md bg-slate-950/65 backdrop-blur-sm text-amber-200 text-[10px] font-bold">
+                    {{ card.before_label }}
+                </span>
+                <span class="absolute bottom-2.5 right-2.5 z-20 px-2 py-0.5 rounded-md bg-emerald-600/90 backdrop-blur-sm text-white text-[10px] font-bold">
+                    {{ card.after_label }}
+                </span>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-baseline justify-between mb-2">
+                        <h3 class="text-xl font-extrabold text-slate-900">{{ card.title }}</h3>
+                        <span class="text-lg font-extrabold text-blue-600">{{ card.price }}<span class="text-xs font-medium text-slate-400"> /bag</span></span>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-5">{{ card.desc }}</p>
+                </div>
+
+                <a href="{{ url_for('main.schedule_pickup', service=card.slug) }}"
+                   class="btn-lift w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-blue-600 transition">
+                    Book {{ card.title }} <i class="fas fa-arrow-right ml-2 text-xs"></i>
+                </a>
             </div>
         </div>
+        {% endfor %}
+    </div>
 
-        <div data-tilt-3d class="reveal card-3d bg-white rounded-2xl border-2 border-blue-500/30 shadow-lg p-8 text-center relative" style="--reveal-delay: 100ms;">
-            <span class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold shadow">Most Popular</span>
-            <div class="card-3d-depth">
-                <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-5 shadow-sm">
-                    <i class="fas fa-shirt text-3xl"></i>
+    <!-- Interactive Real-Photo Transformation Studio -->
+    <div class="reveal mb-20 bg-slate-950 text-white rounded-3xl p-6 md:p-10 shadow-2xl border border-slate-800 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-blue-600/20 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Interactive Split Photo Canvas -->
+            <div class="lg:col-span-7">
+                <div data-photo-compare class="photo-compare aspect-[16/10] w-full rounded-2xl border border-white/15 shadow-2xl cursor-ew-resize bg-slate-900">
+                    <img id="studio-after-img" src="{{ url_for('static', filename='images/wash-fold.jpg') }}"
+                         alt="Clean laundry studio result" class="w-full h-full object-cover">
+                    <div class="photo-compare-before">
+                        <img id="studio-before-img" src="{{ url_for('static', filename='images/wash-fold.jpg') }}"
+                             alt="Garment before laundry" class="w-full h-full object-cover">
+                    </div>
+                    <div class="photo-compare-divider"></div>
+                    <div class="photo-compare-handle w-9 h-9 rounded-full bg-white text-blue-700 shadow-xl flex items-center justify-center text-xs">
+                        <i class="fas fa-arrows-left-right"></i>
+                    </div>
+                    <span class="absolute top-3 left-3 z-20 px-3 py-1 rounded-full bg-slate-950/75 backdrop-blur-md text-amber-300 text-xs font-bold border border-white/10">
+                        Before · Dirty / Creased
+                    </span>
+                    <span class="absolute top-3 right-3 z-20 px-3 py-1 rounded-full bg-emerald-600/90 backdrop-blur-md text-white text-xs font-bold shadow">
+                        After · LaundryPak Finish
+                    </span>
                 </div>
-                <h3 class="text-xl font-bold text-slate-900 mb-2">Wash &amp; Iron</h3>
-                <p class="text-slate-600 text-sm mb-6">Deep cleaned and crisp steam-pressed ready for work or events.</p>
-                <p class="text-3xl font-extrabold text-blue-600">PKR 2,000</p>
-                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1">per bag</p>
             </div>
-        </div>
 
-        <div data-tilt-3d class="reveal card-3d bg-white rounded-2xl border border-slate-100 shadow-md p-8 text-center" style="--reveal-delay: 200ms;">
-            <div class="card-3d-depth">
-                <div class="w-16 h-16 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto mb-5 shadow-sm">
-                    <i class="fas fa-wand-magic-sparkles text-3xl"></i>
+            <!-- Functional Spec & Mode Switcher -->
+            <div class="lg:col-span-5 space-y-5">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-sky-400">Interactive Quality Preview</span>
+                    <h3 class="text-2xl md:text-3xl font-extrabold mt-1">Slide to Inspect Every Finish</h3>
+                    <p class="text-sm text-slate-400 mt-1">Move your pointer across the photo to compare real fabric clarity before &amp; after service.</p>
                 </div>
-                <h3 class="text-xl font-bold text-slate-900 mb-2">Dry Cleaning</h3>
-                <p class="text-slate-600 text-sm mb-6">Specialist solvent &amp; garment care for suits, silks, and formals.</p>
-                <p class="text-3xl font-extrabold text-blue-600">PKR 2,500</p>
-                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1">per bag</p>
+
+                <!-- Mode Selector Tabs -->
+                <div class="inline-flex bg-white/5 p-1 rounded-2xl border border-white/10 flex-wrap gap-1">
+                    <button type="button" data-transform-tab="wash_fold"
+                            class="transform-tab px-3.5 py-2 rounded-xl text-xs font-bold transition bg-blue-600 text-white shadow">
+                        Wash &amp; Fold
+                    </button>
+                    <button type="button" data-transform-tab="wash_iron"
+                            class="transform-tab px-3.5 py-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white">
+                        Wash &amp; Iron
+                    </button>
+                    <button type="button" data-transform-tab="dry_cleaning"
+                            class="transform-tab px-3.5 py-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white">
+                        Dry Cleaning
+                    </button>
+                </div>
+
+                <!-- Dynamic Process Specs -->
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2.5 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Treatment</span>
+                        <span id="studio-treatment" class="font-semibold text-white">40°C Enzyme Wash &amp; Soft Fold</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Turnaround</span>
+                        <span id="studio-turnaround" class="font-semibold text-sky-300">48h Standard · 24h Express</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Rate</span>
+                        <span id="studio-price" class="font-extrabold text-emerald-400">PKR 1,500 / bag</span>
+                    </div>
+                </div>
+
+                <a id="studio-book-btn" href="{{ url_for('main.schedule_pickup', service='wash_fold') }}"
+                   class="btn-lift w-full inline-flex items-center justify-center px-6 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-500 shadow-lg">
+                    Book Wash &amp; Fold Now <i class="fas fa-arrow-right ml-2"></i>
+                </a>
             </div>
         </div>
     </div>
 
-    <!-- How It Works -->
-    <div class="text-center mb-20">
-        <div class="reveal mb-12">
-            <h2 class="text-3xl font-extrabold text-slate-900 mb-3">How It Works</h2>
-            <p class="text-slate-600">Four effortless steps from pickup to fresh wardrobe</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div class="reveal bg-white rounded-2xl p-6 border border-slate-100 shadow-sm" style="--reveal-delay: 0ms;">
-                <div class="bg-blue-100 w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 text-blue-600">
-                    <i class="fas fa-calendar-alt text-xl"></i>
-                </div>
-                <h3 class="font-bold text-slate-900 mb-1.5">1. Schedule</h3>
-                <p class="text-sm text-slate-600">Pick your service, bags, and 2-hour pickup window.</p>
-            </div>
-
-            <div class="reveal bg-white rounded-2xl p-6 border border-slate-100 shadow-sm" style="--reveal-delay: 90ms;">
-                <div class="bg-sky-100 w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 text-sky-600">
-                    <i class="fas fa-truck text-xl"></i>
-                </div>
-                <h3 class="font-bold text-slate-900 mb-1.5">2. Pickup</h3>
-                <p class="text-sm text-slate-600">Our rider collects your bags right from your doorstep.</p>
-            </div>
-
-            <div class="reveal bg-white rounded-2xl p-6 border border-slate-100 shadow-sm" style="--reveal-delay: 180ms;">
-                <div class="bg-violet-100 w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 text-violet-600">
-                    <i class="fas fa-soap text-xl"></i>
-                </div>
-                <h3 class="font-bold text-slate-900 mb-1.5">3. Clean &amp; Care</h3>
-                <p class="text-sm text-slate-600">Hygienic washing, pressing, and quality inspection.</p>
-            </div>
-
-            <div class="reveal bg-white rounded-2xl p-6 border border-slate-100 shadow-sm" style="--reveal-delay: 270ms;">
-                <div class="bg-emerald-100 w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 text-emerald-600">
-                    <i class="fas fa-home text-xl"></i>
-                </div>
-                <h3 class="font-bold text-slate-900 mb-1.5">4. Deliver</h3>
-                <p class="text-sm text-slate-600">Track live progress until delivery at your door.</p>
-            </div>
-        </div>
+    <div class="mt-8 flex justify-center">
+        <button type="button" data-go-stage="2"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 text-xs font-bold transition">
+            <span>Next: How It Works</span>
+            <i class="fas fa-chevron-down"></i>
+        </button>
     </div>
+</section>
 
-    <!-- Service Levels -->
-    <div class="reveal bg-gradient-to-br from-blue-50 to-indigo-50 rounded-3xl p-8 md:p-12 border border-blue-100">
-        <div class="text-center mb-8">
-            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Turnaround Speed</h2>
-            <p class="text-slate-600 mt-1">Choose standard care or 24-hour rush delivery</p>
+<!-- PAGE 3: How It Works (Theme-Matched Glassmorphic Workflow Stage) -->
+<section id="how-it-works" class="page-stage relative overflow-hidden bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950 text-white border-t border-white/10 min-h-[calc(100vh-4rem)] flex flex-col justify-center py-16">
+    <!-- Subtle Grid & Glow Matching Hero Theme -->
+    <div class="absolute inset-0 opacity-20 pointer-events-none"
+         style="background-image: radial-gradient(circle at 20% 30%, #38bdf8 0%, transparent 40%), radial-gradient(circle at 80% 70%, #818cf8 0%, transparent 42%);"></div>
+    <div class="absolute inset-0 opacity-[0.05] pointer-events-none"
+         style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 48px 48px;"></div>
+
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="text-center mb-14 reveal">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-sky-300 text-xs font-bold uppercase tracking-wider mb-3">
+                <i class="fas fa-bolt"></i> Fast &amp; Efficient Workflow
+            </span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white mb-3">How It Works</h2>
+            <p class="text-slate-300 max-w-xl mx-auto">Four streamlined, energy-efficient steps from doorstep pickup to fresh wardrobe delivery.</p>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto tilt-scene">
-            <div data-tilt-3d data-tilt-max="5" class="card-3d bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xl font-bold text-slate-900">Standard Service</h3>
-                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">48 Hours</span>
-                </div>
-                <p class="text-slate-600 text-sm">Included at base per-bag pricing with full tracking.</p>
+
+        <div class="relative">
+            <!-- Animated Connecting Pipeline Track (Desktop) -->
+            <div class="hidden lg:block absolute top-16 left-[12%] right-[12%] h-1 bg-white/10 rounded-full overflow-hidden pointer-events-none">
+                <div class="clean-sweep-beam w-32 h-full bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 rounded-full"></div>
             </div>
-            <div data-tilt-3d data-tilt-max="5" class="card-3d bg-white rounded-2xl p-6 shadow-sm border border-amber-200">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xl font-bold text-slate-900">Express Service</h3>
-                    <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">24 Hours</span>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7 tilt-scene relative z-10">
+                <div data-tilt-3d data-tilt-max="2.5" class="reveal card-3d bg-white/[0.06] backdrop-blur-xl rounded-3xl p-7 border border-white/15 shadow-2xl text-left flex flex-col justify-between" style="--reveal-delay: 0ms;">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="bg-gradient-to-br from-blue-500 to-indigo-600 w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-blue-950/60">
+                                <i class="fas fa-calendar-alt text-xl"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-[10px] font-bold text-sky-300">~60s Booking</span>
+                        </div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-sky-400">Step 01</span>
+                        <h3 class="text-xl font-extrabold text-white mt-1 mb-2">Schedule</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">Select service, bag count, and preferred 2-hour PKT pickup slot.</p>
+                    </div>
                 </div>
-                <p class="text-slate-600 text-sm">Priority processing &amp; rush delivery for +PKR 500 per bag.</p>
+
+                <div data-tilt-3d data-tilt-max="2.5" class="reveal card-3d bg-white/[0.06] backdrop-blur-xl rounded-3xl p-7 border border-white/15 shadow-2xl text-left flex flex-col justify-between" style="--reveal-delay: 90ms;">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="bg-gradient-to-br from-sky-500 to-blue-600 w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-sky-950/60">
+                                <i class="fas fa-truck text-xl"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-[10px] font-bold text-sky-200">GPS Rider</span>
+                        </div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-sky-400">Step 02</span>
+                        <h3 class="text-xl font-extrabold text-white mt-1 mb-2">Pickup</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">Our rider scans, tags, and collects your bags directly at your doorstep.</p>
+                    </div>
+                </div>
+
+                <div data-tilt-3d data-tilt-max="2.5" class="reveal card-3d bg-white/[0.06] backdrop-blur-xl rounded-3xl p-7 border border-white/15 shadow-2xl text-left flex flex-col justify-between" style="--reveal-delay: 180ms;">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="bg-gradient-to-br from-violet-500 to-purple-700 w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-violet-950/60">
+                                <i class="fas fa-soap text-xl"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-[10px] font-bold text-violet-200">A+++ Eco</span>
+                        </div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-violet-300">Step 03</span>
+                        <h3 class="text-xl font-extrabold text-white mt-1 mb-2">Clean &amp; Care</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">Low-water enzyme wash, steam press, or rapid 1–2h dry clean care.</p>
+                    </div>
+                </div>
+
+                <div data-tilt-3d data-tilt-max="2.5" class="reveal card-3d bg-white/[0.06] backdrop-blur-xl rounded-3xl p-7 border border-white/15 shadow-2xl text-left flex flex-col justify-between" style="--reveal-delay: 270ms;">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="bg-gradient-to-br from-emerald-500 to-teal-600 w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-emerald-950/60">
+                                <i class="fas fa-home text-xl"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10px] font-bold text-emerald-200">Live PKT</span>
+                        </div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-300">Step 04</span>
+                        <h3 class="text-xl font-extrabold text-white mt-1 mb-2">Deliver</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">Track every wash stage live online until crisp delivery at your door.</p>
+                    </div>
+                </div>
             </div>
+        </div>
+
+        <div class="mt-12 flex justify-center">
+            <button type="button" data-go-stage="3"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 hover:bg-white/15 text-slate-200 hover:text-white text-xs font-bold shadow-sm transition">
+                <span>Next: Turnaround Speed</span>
+                <i class="fas fa-chevron-down text-sky-300"></i>
+            </button>
         </div>
     </div>
 </section>
 
-<!-- Sliding User Reviews Row -->
-<section id="reviews" class="py-16 bg-gradient-to-b from-slate-50 to-white border-t border-slate-100 overflow-hidden">
+<!-- PAGE 4: Turnaround Speed (Includes 1-2 hr Dry Clean Express) -->
+<section id="turnaround-speed" class="page-stage bg-gradient-to-br from-slate-50 via-blue-50/70 to-indigo-50/60 border-t border-slate-200/70 min-h-[calc(100vh-4rem)] flex flex-col justify-center py-16">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12 reveal">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-3">
+                <i class="fas fa-bolt"></i> Flexible Delivery Windows
+            </span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3">Turnaround Speed</h2>
+            <p class="text-slate-600 max-w-xl mx-auto">Standard 48-hour care, 24-hour wash express, or rapid 1–2 hour dry-clean express delivery.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-7 max-w-5xl mx-auto tilt-scene">
+            <div data-tilt-3d data-tilt-max="2.5" class="reveal card-3d bg-white rounded-3xl p-7 shadow-md border border-slate-200/80 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                            <i class="fas fa-clock"></i>
+                        </span>
+                        <span class="px-3.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">48 Hours</span>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-900 mb-2">Standard Service</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">Ideal for weekly laundry routines with sorting, eco-wash, and live tracking included at base per-bag pricing.</p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-900">Base Bag Price</span>
+                    <a href="{{ url_for('main.schedule_pickup') }}" class="text-sm font-bold text-blue-600 hover:text-blue-800">Book Standard →</a>
+                </div>
+            </div>
+
+            <div data-tilt-3d data-tilt-max="2.5" class="reveal card-3d bg-white rounded-3xl p-7 shadow-lg border border-amber-300/80 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                            <i class="fas fa-bolt"></i>
+                        </span>
+                        <span class="px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">24 Hours</span>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-900 mb-2">Express Wash</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">Priority Wash &amp; Fold and Wash &amp; Iron queue with guaranteed next-day doorstep delivery.</p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-sm font-bold text-amber-700">+PKR 500 / bag</span>
+                    <a href="{{ url_for('main.schedule_pickup', service='wash_iron') }}" class="text-sm font-bold text-amber-600 hover:text-amber-800">Book Express →</a>
+                </div>
+            </div>
+
+            <div data-tilt-3d data-tilt-max="2.5" class="reveal card-3d bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-7 shadow-xl border border-violet-400/30 flex flex-col justify-between relative">
+                <span class="absolute -top-3 right-6 px-3 py-1 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white text-xs font-bold shadow">Ultra Fast</span>
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="w-12 h-12 rounded-2xl bg-violet-500/20 text-violet-300 flex items-center justify-center text-xl">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                        </span>
+                        <span class="px-3.5 py-1 rounded-full bg-violet-500/25 border border-violet-400/30 text-violet-200 text-xs font-bold">1–2 Hours</span>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-white mb-2">Dry Clean Express</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed mb-6">Rapid solvent spot-treatment, steam finish, and express courier return in 1–2 hours for urgent formal events.</p>
+                </div>
+                <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+                    <span class="text-sm font-bold text-violet-300">+PKR 500 / bag</span>
+                    <a href="{{ url_for('main.schedule_pickup', service='dry_cleaning') }}" class="text-sm font-bold text-sky-300 hover:text-white">Book 1–2h →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-12 flex justify-center">
+            <button type="button" data-go-stage="4"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 hover:border-blue-300 text-slate-600 hover:text-blue-700 text-xs font-bold shadow-sm transition">
+                <span>Next: Customer Reviews</span>
+                <i class="fas fa-chevron-down"></i>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- PAGE 5: Sliding User Reviews Row -->
+<section id="reviews" class="page-stage py-20 bg-gradient-to-b from-slate-50 to-white border-t border-slate-100 overflow-hidden">
     <div class="container mx-auto px-4 mb-10">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div class="slide-in-left">
@@ -311,6 +610,181 @@ document.addEventListener('DOMContentLoaded', function () {
             track.style.animationDirection = reversed ? 'reverse' : 'normal';
         });
     }
+
+    // Interactive Real-Photo Transformation Studio Switcher
+    const modeMeta = {
+        wash_fold: {
+            img: "{{ url_for('static', filename='images/wash-fold.jpg') }}",
+            treatment: '40°C Enzyme Wash & Soft Fold',
+            turnaround: '48h Standard · 24h Express',
+            price: 'PKR 1,500 / bag',
+            cta: 'Book Wash & Fold Now',
+            href: "{{ url_for('main.schedule_pickup', service='wash_fold') }}",
+        },
+        wash_iron: {
+            img: "{{ url_for('static', filename='images/wash-iron.jpg') }}",
+            treatment: 'Deep Wash & High-Pressure Steam Press',
+            turnaround: '48h Standard · 24h Express',
+            price: 'PKR 2,000 / bag',
+            cta: 'Book Wash & Iron Now',
+            href: "{{ url_for('main.schedule_pickup', service='wash_iron') }}",
+        },
+        dry_cleaning: {
+            img: "{{ url_for('static', filename='images/dry-cleaning.jpg') }}",
+            treatment: 'Eco-Solvent Bath & Atelier Finish',
+            turnaround: '48h Standard · 1–2h Express',
+            price: 'PKR 2,500 / bag',
+            cta: 'Book Dry Cleaning Now',
+            href: "{{ url_for('main.schedule_pickup', service='dry_cleaning') }}",
+        },
+    };
+
+    const tabs = document.querySelectorAll('.transform-tab');
+
+    function applyTransformMode(mode) {
+        const meta = modeMeta[mode];
+        if (!meta) return;
+
+        tabs.forEach((btn) => {
+            const selected = btn.getAttribute('data-transform-tab') === mode;
+            btn.className = `transform-tab px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                selected ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:text-white'
+            }`;
+        });
+
+        document.getElementById('studio-after-img').src = meta.img;
+        document.getElementById('studio-before-img').src = meta.img;
+        document.getElementById('studio-treatment').textContent = meta.treatment;
+        document.getElementById('studio-turnaround').textContent = meta.turnaround;
+        document.getElementById('studio-price').textContent = meta.price;
+
+        const bookBtn = document.getElementById('studio-book-btn');
+        bookBtn.href = meta.href;
+        bookBtn.innerHTML = `${meta.cta} <i class="fas fa-arrow-right ml-2"></i>`;
+    }
+
+    tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            applyTransformMode(btn.getAttribute('data-transform-tab'));
+        });
+    });
+
+    // Multi-Stage Page Reveal & Smooth Boundary Scroll Controller
+    const stages = [
+        document.getElementById('hero-page'),
+        document.getElementById('services'),
+        document.getElementById('how-it-works'),
+        document.getElementById('turnaround-speed'),
+        document.getElementById('reviews'),
+    ].filter(Boolean);
+
+    const stageDots = document.querySelectorAll('[data-stage-dot]');
+    const exploreBtn = document.getElementById('hero-explore-btn');
+    const scrollCueBtn = document.getElementById('scroll-to-services-btn');
+    let stageTransitionLock = false;
+
+    function updateStageDots(activeStageIdx) {
+        stageDots.forEach((dot, idx) => {
+            const active = idx === activeStageIdx;
+            dot.className = active
+                ? 'stage-dot w-2.5 h-6 rounded-full bg-sky-400 transition-all duration-300'
+                : 'stage-dot w-2.5 h-2.5 rounded-full bg-white/40 hover:bg-white/75 transition-all duration-300';
+        });
+    }
+
+    function getStageTop(el) {
+        if (!el || el.id === 'hero-page') return 0;
+        return Math.max(0, el.getBoundingClientRect().top + window.scrollY - 64);
+    }
+
+    function goToStage(idx) {
+        const clamped = Math.max(0, Math.min(stages.length - 1, idx));
+        const target = stages[clamped];
+        if (!target) return;
+        target.classList.add('is-revealed');
+        updateStageDots(clamped);
+        stageTransitionLock = true;
+        window.scrollTo({ top: getStageTop(target), behavior: 'smooth' });
+        setTimeout(() => { stageTransitionLock = false; }, 700);
+    }
+
+    if (exploreBtn) exploreBtn.addEventListener('click', () => goToStage(1));
+    if (scrollCueBtn) scrollCueBtn.addEventListener('click', () => goToStage(1));
+
+    stageDots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+            goToStage(parseInt(dot.getAttribute('data-stage-dot'), 10));
+        });
+    });
+
+    document.querySelectorAll('[data-go-stage]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            goToStage(parseInt(btn.getAttribute('data-go-stage'), 10));
+        });
+    });
+
+    // Reveal stages via IntersectionObserver when scrolled into view
+    if ('IntersectionObserver' in window) {
+        const stageObs = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-revealed');
+                    }
+                });
+            },
+            { threshold: 0.1 }
+        );
+        stages.slice(1).forEach((st) => stageObs.observe(st));
+    } else {
+        stages.slice(1).forEach((st) => st.classList.add('is-revealed'));
+    }
+
+    // Reveal directly if arriving on an anchor hash
+    if (window.location.hash) {
+        const hashTarget = document.querySelector(window.location.hash);
+        if (hashTarget) {
+            stages.slice(1).forEach((st) => st.classList.add('is-revealed'));
+        }
+    }
+
+    function currentStageIndex() {
+        const refY = window.scrollY + window.innerHeight * 0.45;
+        let idx = 0;
+        stages.forEach((st, i) => {
+            const top = st.getBoundingClientRect().top + window.scrollY;
+            if (refY >= top) idx = i;
+        });
+        return idx;
+    }
+
+    window.addEventListener('scroll', () => {
+        const idx = currentStageIndex();
+        updateStageDots(idx);
+        if (window.scrollY < 30) {
+            stages.slice(1).forEach((st) => st.classList.remove('is-revealed'));
+        }
+    }, { passive: true });
+
+    window.addEventListener('wheel', (e) => {
+        if (stageTransitionLock) return;
+        const idx = currentStageIndex();
+        const cur = stages[idx];
+        if (!cur) return;
+
+        const curTop = getStageTop(cur);
+        const curBottom = cur.getBoundingClientRect().bottom + window.scrollY;
+        const viewBottom = window.scrollY + window.innerHeight;
+
+        // Only advance when at bottom of current stage (supports natural scroll inside taller sections)
+        if (e.deltaY > 22 && idx < stages.length - 1 && viewBottom >= curBottom - 28) {
+            e.preventDefault();
+            goToStage(idx + 1);
+        } else if (e.deltaY < -22 && idx > 0 && idx <= 3 && window.scrollY <= curTop + 28) {
+            e.preventDefault();
+            goToStage(idx - 1);
+        }
+    }, { passive: false });
 });
 </script>
 {% endblock %}

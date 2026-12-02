@@ -40,10 +40,11 @@ Laundary-Service/
 │   │   └── admin.py           # /admin/* portal, analytics, settings, /admin/api/*
 │   ├── static/
 │   │   ├── css/animations.css # 2D/3D keyframes, transitions, marquee, reduced-motion rules
-│   │   └── js/ui.js           # Scroll reveal, 3D tilt controller, toasts, drawers
+│   │   ├── images/            # Studio service photography (wash-fold, wash-iron, dry-cleaning)
+│   │   └── js/ui.js           # Scroll reveal, RAF tilt, before/after comparison, toasts, drawers
 │   └── templates/
 │       ├── base.html          # Customer base layout
-│       ├── home.html          # Landing page + sliding customer reviews row
+│       ├── home.html          # Multi-stage landing page + sliding customer reviews row
 │       ├── login.html / register.html
 │       ├── dashboard.html / schedule_pickup.html / checkout.html
 │       ├── track_order.html / order_history.html / account.html
@@ -53,6 +54,7 @@ Laundary-Service/
 │   ├── __init__.py
 │   └── test_app.py            # Automated unittest suite
 ├── run.py                     # WSGI / development entry point (`app = create_app()`)
+├── start_app.bat              # Windows one-click launcher
 ├── requirements.txt           # Python dependencies
 ├── .env.example               # Environment variable template (no real secrets)
 ├── .gitignore                 # Excludes .env, local SQLite DBs, instance/, __pycache__/
@@ -106,6 +108,10 @@ flask --app run create-admin
 *(Alternatively, set `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in your environment before startup.)*
 
 ### 5. Run the Application
+**Option A — Windows One-Click Launcher:**
+Double-click `start_app.bat` (or run `.\start_app.bat` from PowerShell) to automatically activate `.venv` if present, install missing packages, start the server, and open `http://127.0.0.1:5000` in your browser.
+
+**Option B — Manual CLI:**
 ```bash
 python run.py
 ```
